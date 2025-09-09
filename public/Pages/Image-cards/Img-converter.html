@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Converter - Media-Box</title>
+    <meta name="description" content="Convert images between JPG, PNG, WEBP, GIF and other formats. Free online image format conversion tool.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../Styles/style.css">
+    <style>
+        /* Additional styles for tool pages */
+        .tool-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .tool-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .tool-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--accent-image);
+        }
+        
+        .tool-header p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .upload-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .upload-icon {
+            font-size: 60px;
+            color: var(--accent-image);
+            margin-bottom: 20px;
+        }
+        
+        .upload-text {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        
+        .upload-subtext {
+            color: var(--gray);
+            margin-bottom: 25px;
+        }
+        
+        .options-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        
+        .options-title {
+            color: var(--accent-image);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .format-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .format-option {
+            padding: 15px 10px;
+            border: 2px solid #e6e6f0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .format-option:hover {
+            border-color: var(--accent-image);
+            background: #fcf2f7;
+        }
+        
+        .format-option.selected {
+            border-color: var(--accent-image);
+            background: #fce8f3;
+            font-weight: 600;
+            color: var(--accent-image);
+        }
+        
+        .format-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: #9ca3af;
+        }
+        
+        .format-option.selected .format-icon {
+            color: var(--accent-image);
+        }
+        
+        .quality-control {
+            margin-top: 25px;
+        }
+        
+        .slider-container {
+            margin-bottom: 20px;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: var(--accent-image);
+            font-weight: 600;
+        }
+        
+        .action-button {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: var(--accent-image);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+        }
+        
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(247, 37, 133, 0.3);
+        }
+        
+        .action-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .results-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .results-title {
+            color: var(--accent-image);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .info-item {
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .converted-value {
+            color: var(--success) !important;
+        }
+        
+        .download-button {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 25px;
+            text-align: center;
+        }
+        
+        .download-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(75, 181, 67, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .tool-header h1 {
+                font-size: 2rem;
+            }
+            
+            .upload-container, .options-container, .results-container {
+                padding: 25px;
+            }
+            
+            .format-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .format-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation will be loaded by JavaScript -->
+    <div id="navbar"></div>
+
+    <div class="tool-container">
+        <div class="tool-header">
+            <h1><i class="fas fa-exchange-alt"></i> Image Converter</h1>
+            <p>Convert between all popular image formats with highest quality</p>
+        </div>
+        
+        <div class="upload-container">
+            <i class="fas fa-file-image upload-icon"></i>
+            <h3 class="upload-text">Select image to convert</h3>
+            <p class="upload-subtext">or drop an image file here</p>
+            
+            <button class="btn btn-image" id="browseBtn">
+                <i class="fas fa-arrow-up-from-bracket"></i> Select Image
+            </button>
+            
+            <input type="file" id="fileInput" accept="image/*" hidden>
+        </div>
+        
+        <div class="options-container">
+            <h3 class="options-title"><i class="fas fa-cog"></i> Conversion Settings</h3>
+            
+            <div class="format-grid">
+                <div class="format-option" data-format="jpg">
+                    <i class="fas fa-file-image format-icon"></i>
+                    <div>JPG</div>
+                </div>
+                <div class="format-option selected" data-format="png">
+                    <i class="fas fa-file-image format-icon"></i>
+                    <div>PNG</div>
+                </div>
+                <div class="format-option" data-format="webp">
+                    <i class="fas fa-file-image format-icon"></i>
+                    <div>WEBP</div>
+                </div>
+                <div class="format-option" data-format="gif">
+                    <i class="fas fa-file-image format-icon"></i>
+                    <div>GIF</div>
+                </div>
+            </div>
+            
+            <div class="quality-control">
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Quality</span>
+                        <span id="qualityValue">90%</span>
+                    </div>
+                    <input type="range" min="1" max="100" value="90" class="slider" id="qualitySlider">
+                </div>
+            </div>
+            
+            <button class="action-button" id="actionButton" disabled>
+                <i class="fas fa-exchange-alt"></i> Convert Image
+            </button>
+        </div>
+        
+        <div class="results-container" id="resultsContainer">
+            <h3 class="results-title">Conversion Results</h3>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Original Format</div>
+                    <div class="info-value" id="originalFormat">-</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Target Format</div>
+                    <div class="info-value" id="targetFormat">-</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Original Size</div>
+                    <div class="info-value" id="originalSize">-</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Converted Size</div>
+                    <div class="info-value converted-value" id="convertedSize">-</div>
+                </div>
+            </div>
+            
+            <a href="#" class="download-button" id="downloadButton">
+                <i class="fas fa-download"></i> Download Converted Image
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer will be loaded by JavaScript -->
+    <div id="footer"></div>
+
+    <script src="../../Scripts/include.js"></script>
+    <script src="../../Scripts/abc.js"></script>
+    <script>
+        // Additional functionality for image converter
+        document.addEventListener('DOMContentLoaded', function() {
+            const formatOptions = document.querySelectorAll('.format-option');
+            const qualitySlider = document.getElementById('qualitySlider');
+            const qualityValue = document.getElementById('qualityValue');
+            const actionButton = document.getElementById('actionButton');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const downloadButton = document.getElementById('downloadButton');
+            
+            // Format selection
+            formatOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    formatOptions.forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+            
+            // Quality slider
+            qualitySlider.addEventListener('input', function() {
+                qualityValue.textContent = `${this.value}%`;
+            });
+            
+            // File selection
+            const fileInput = document.getElementById('fileInput');
+            const browseBtn = document.getElementById('browseBtn');
+            
+            browseBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    actionButton.disabled = false;
+                    
+                    // Update UI with file info
+                    const file = this.files[0];
+                    const fileName = file.name;
+                    const fileSize = (file.size / (1024 * 1024)).toFixed(2);
+                    const fileExtension = fileName.split('.').pop().toUpperCase();
+                    
+                    document.getElementById('originalFormat').textContent = fileExtension;
+                    document.getElementById('originalSize').textContent = `${fileSize} MB`;
+                    
+                    // Show selected format
+                    const selectedFormat = document.querySelector('.format-option.selected').getAttribute('data-format').toUpperCase();
+                    document.getElementById('targetFormat').textContent = selectedFormat;
+                }
+            });
+            
+            // Convert button
+            actionButton.addEventListener('click', function() {
+                // Simulate conversion process
+                this.disabled = true;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
+                
+                setTimeout(() => {
+                    // Show results after simulated conversion
+                    resultsContainer.style.display = 'block';
+                    
+                    // Simulate converted file size (70% of original)
+                    const originalSize = document.getElementById('originalSize').textContent;
+                    const originalSizeValue = parseFloat(originalSize);
+                    const convertedSizeValue = (originalSizeValue * 0.7).toFixed(2);
+                    
+                    document.getElementById('convertedSize').textContent = `${convertedSizeValue} MB`;
+                    
+                    // Reset button
+                    this.innerHTML = '<i class="fas fa-exchange-alt"></i> Convert Image';
+                    this.disabled = false;
+                }, 2000);
+            });
+            
+            // Download button
+            downloadButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('In a real application, this would download your converted image.');
+            });
+        });
+    </script>
+</body>
+</html>

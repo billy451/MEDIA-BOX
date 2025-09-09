@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extract Audio from Video - Media-Box</title>
+    <meta name="description" content="Extract audio from videos online. Save as MP3, WAV, or other audio formats.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../Styles/style.css">
+    <style>
+        .tool-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .tool-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .tool-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--accent-video);
+        }
+        
+        .tool-header p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .upload-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .upload-icon {
+            font-size: 60px;
+            color: var(--accent-video);
+            margin-bottom: 20px;
+        }
+        
+        .upload-text {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        
+        .upload-subtext {
+            color: var(--gray);
+            margin-bottom: 25px;
+        }
+        
+        .editor-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            display: none;
+        }
+        
+        .editor-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .video-preview {
+            flex: 2;
+            min-width: 300px;
+            position: relative;
+            border: 1px solid #e6e6f0;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f9fafb;
+        }
+        
+        .preview-video {
+            max-width: 100%;
+            max-height: 100%;
+            display: block;
+        }
+        
+        .editor-controls {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        .control-title {
+            color: var(--accent-video);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e6e6f0;
+            border-radius: 6px;
+        }
+        
+        .format-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .format-option {
+            padding: 15px 10px;
+            border: 2px solid #e6e6f0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .format-option:hover {
+            border-color: var(--accent-video);
+            background: #f0f4ff;
+        }
+        
+        .format-option.selected {
+            border-color: var(--accent-video);
+            background: #e0ebff;
+            font-weight: 600;
+            color: var(--accent-video);
+        }
+        
+        .format-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: #9ca3af;
+        }
+        
+        .format-option.selected .format-icon {
+            color: var(--accent-video);
+        }
+        
+        .quality-control {
+            margin-top: 25px;
+        }
+        
+        .slider-container {
+            margin-bottom: 20px;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: var(--accent-video);
+            font-weight: 600;
+        }
+        
+        .action-button {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: var(--accent-video);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+        }
+        
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(63, 140, 255, 0.3);
+        }
+        
+        .action-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .results-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+            display: none;
+            text-align: center;
+        }
+        
+        .results-title {
+            color: var(--accent-video);
+            margin-bottom: 20px;
+        }
+        
+        .audio-preview {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 20px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .info-item {
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .download-button {
+            display: inline-block;
+            padding: 16px 40px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .download-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(75, 181, 67, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .tool-header h1 {
+                font-size: 2rem;
+            }
+            
+            .upload-container, .editor-container, .results-container {
+                padding: 25px;
+            }
+            
+            .editor-area {
+                flex-direction: column;
+            }
+            
+            .video-preview {
+                height: 250px;
+            }
+            
+            .format-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation will be loaded by JavaScript -->
+    <div id="navbar"></div>
+
+    <div class="tool-container">
+        <div class="tool-header">
+            <h1><i class="fas fa-music"></i> Extract Audio from Video</h1>
+            <p>Convert your videos to audio files in various formats</p>
+        </div>
+        
+        <div class="upload-container" id="uploadContainer">
+            <i class="fas fa-music upload-icon"></i>
+            <h3 class="upload-text">Select video to extract audio</h3>
+            <p class="upload-subtext">or drop a video file here</p>
+            
+            <button class="btn btn-video" id="browseBtn">
+                <i class="fas fa-arrow-up-from-bracket"></i> Select Video
+            </button>
+            
+            <input type="file" id="fileInput" accept="video/*" hidden>
+        </div>
+        
+        <div class="editor-container" id="editorContainer">
+            <h3 class="options-title"><i class="fas fa-sliders-h"></i> Audio Settings</h3>
+            
+            <div class="editor-area">
+                <div class="video-preview">
+                    <video class="preview-video" id="previewVideo" controls></video>
+                </div>
+                
+                <div class="editor-controls">
+                    <div class="control-group">
+                        <h4 class="control-title"><i class="fas fa-file-audio"></i> Output Format</h4>
+                        
+                        <div class="format-options">
+                            <div class="format-option selected" data-format="mp3">
+                                <i class="fas fa-music format-icon"></i>
+                                <div>MP3</div>
+                            </div>
+                            <div class="format-option" data-format="wav">
+                                <i class="fas fa-wave-square format-icon"></i>
+                                <div>WAV</div>
+                            </div>
+                            <div class="format-option" data-format="ogg">
+                                <i class="fas fa-file-audio format-icon"></i>
+                                <div>OGG</div>
+                            </div>
+                            <div class="format-option" data-format="m4a">
+                                <i class="fas fa-file-audio format-icon"></i>
+                                <div>M4A</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h4 class="control-title"><i class="fas fa-tachometer-alt"></i> Audio Quality</h4>
+                        
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>Bitrate</span>
+                                <span id="bitrateValue">192 kbps</span>
+                            </div>
+                            <input type="range" min="1" max="4" value="3" class="slider" id="bitrateSlider">
+                        </div>
+                    </div>
+                    
+                    <button class="action-button" id="extractButton">
+                        <i class="fas fa-extract"></i> Extract Audio
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="results-container" id="resultsContainer">
+            <h3 class="results-title">Audio Extraction Complete!</h3>
+            
+            <audio class="audio-preview" id="audioPreview" controls></audio>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Format</div>
+                    <div class="info-value" id="formatValue">MP3</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Bitrate</div>
+                    <div class="info-value" id="bitrateResult">192 kbps</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Duration</div>
+                    <div class="info-value" id="durationValue">0:00</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">File Size</div>
+                    <div class="info-value" id="fileSizeValue">0 MB</div>
+                </div>
+            </div>
+            
+            <div class="input-group" style="max-width: 400px; margin: 0 auto 20px;">
+                <label for="audioFilename">File Name</label>
+                <input type="text" id="audioFilename" value="extracted-audio.mp3">
+            </div>
+            
+            <a href="#" class="download-button" id="downloadButton">
+                <i class="fas fa-download"></i> Download Audio
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer will be loaded by JavaScript -->
+    <div id="footer"></div>
+
+    <script src="../../Scripts/include.js"></script>
+    <script src="../../Scripts/abc.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadContainer = document.getElementById('uploadContainer');
+            const editorContainer = document.getElementById('editorContainer');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const fileInput = document.getElementById('fileInput');
+            const browseBtn = document.getElementById('browseBtn');
+            const previewVideo = document.getElementById('previewVideo');
+            const formatOptions = document.querySelectorAll('.format-option');
+            const bitrateSlider = document.getElementById('bitrateSlider');
+            const bitrateValue = document.getElementById('bitrateValue');
+            const extractButton = document.getElementById('extractButton');
+            const audioPreview = document.getElementById('audioPreview');
+            const formatValue = document.getElementById('formatValue');
+            const bitrateResult = document.getElementById('bitrateResult');
+            const durationValue = document.getElementById('durationValue');
+            const fileSizeValue = document.getElementById('fileSizeValue');
+            const audioFilename = document.getElementById('audioFilename');
+            const downloadButton = document.getElementById('downloadButton');
+            
+            let selectedFormat = 'mp3';
+            let videoDuration = 0;
+            
+            // Format selection
+            formatOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    formatOptions.forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedFormat = this.getAttribute('data-format');
+                    
+                    // Update filename extension
+                    const baseName = audioFilename.value.split('.')[0];
+                    audioFilename.value = `${baseName}.${selectedFormat}`;
+                });
+            });
+            
+            // Bitrate slider
+            bitrateSlider.addEventListener('input', function() {
+                const bitrates = ['128 kbps', '160 kbps', '192 kbps', '320 kbps'];
+                bitrateValue.textContent = bitrates[this.value - 1];
+            });
+            
+            // File selection
+            browseBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const file = this.files[0];
+                    const fileURL = URL.createObjectURL(file);
+                    
+                    previewVideo.src = fileURL;
+                    audioPreview.src = fileURL;
+                    
+                    // When video metadata is loaded, get the duration
+                    previewVideo.addEventListener('loadedmetadata', function() {
+                        videoDuration = previewVideo.duration;
+                        
+                        // Format duration for display
+                        const mins = Math.floor(videoDuration / 60);
+                        const secs = Math.floor(videoDuration % 60);
+                        durationValue.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+                        
+                        // Estimate file size (for demo purposes)
+                        const bitrate = parseInt(bitrateValue.textContent);
+                        const sizeMB = ((bitrate * videoDuration) / (8 * 1024)).toFixed(2);
+                        fileSizeValue.textContent = `${sizeMB} MB`;
+                    });
+                    
+                    // Set filename based on video file
+                    const originalName = file.name.split('.')[0];
+                    audioFilename.value = `${originalName}.${selectedFormat}`;
+                    
+                    // Show editor
+                    uploadContainer.style.display = 'none';
+                    editorContainer.style.display = 'block';
+                }
+            });
+            
+            // Extract button
+extractButton.addEventListener('click', function() {
+    // Simulate extraction process
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Extracting...';
+    
+    setTimeout(() => {
+        // Show results after simulated extraction
+        editorContainer.style.display = 'none';
+        resultsContainer.style.display = 'block';
+        
+        // Update results with current settings
+        formatValue.textContent = selectedFormat.toUpperCase();
+        bitrateResult.textContent = bitrateValue.textContent;
+        
+        // Reset button
+        this.innerHTML = '<i class="fas fa-extract"></i> Extract Audio';
+        this.disabled = false;
+    }, 3000);
+});
+            
+            // Download button
+            downloadButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('In a real application, this would download your extracted audio file.');
+            });
+        });
+    </script>
+</body>
+</html>

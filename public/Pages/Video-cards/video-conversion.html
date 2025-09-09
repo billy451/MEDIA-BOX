@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Convert Video Format - Media-Box</title>
+  <meta name="description" content="Convert videos between MP4, AVI, MOV, WebM and other formats. Free online video converter.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../Styles/style.css">
+  <style>
+    .tool-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .tool-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .tool-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--accent-video);
+        }
+        
+        .tool-header p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .upload-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .upload-icon {
+            font-size: 60px;
+            color: var(--accent-video);
+            margin-bottom: 20px;
+        }
+        
+        .upload-text {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        
+        .upload-subtext {
+            color: var(--gray);
+            margin-bottom: 25px;
+        }
+        
+        .options-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        
+        .options-title {
+            color: var(--accent-video);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .format-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .format-option {
+            padding: 15px 10px;
+            border: 2px solid #e6e6f0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .format-option:hover {
+            border-color: var(--accent-video);
+            background: #f0f4ff;
+        }
+        
+        .format-option.selected {
+            border-color: var(--accent-video);
+            background: #e0e7ff;
+            font-weight: 600;
+            color: var(--accent-video);
+        }
+        
+        .format-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: #9ca3af;
+        }
+        
+        .format-option.selected .format-icon {
+            color: var(--accent-video);
+        }
+        
+        .quality-control {
+            margin-top: 25px;
+        }
+        
+        .slider-container {
+            margin-bottom: 20px;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: var(--accent-video);
+            font-weight: 600;
+        }
+        
+        .action-button {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: var(--accent-video);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+        }
+        
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(63, 81, 181, 0.3);
+        }
+        
+        .action-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .results-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .results-title {
+            color: var(--accent-video);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .video-preview {
+            width: 100%;
+            max-width: 500px;
+            height: 280px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .video-preview i {
+            font-size: 50px;
+            color: #9ca3af;
+        }
+        
+        .play-btn {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.7);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .info-item {
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .converted-value {
+            color: var(--success) !important;
+        }
+        
+        .download-button {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 25px;
+            text-align: center;
+        }
+        
+        .download-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(75, 181, 67, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .tool-header h1 {
+                font-size: 2rem;
+            }
+            
+            .upload-container, .options-container, .results-container {
+                padding: 25px;
+            }
+            
+            .format-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .video-preview {
+                height: 200px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .format-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+  </style>
+</head>
+<body>
+  <!-- Navigation will be loaded by JavaScript -->
+  <div id="navbar"></div>
+
+  <div class="tool-container">
+    <div class="tool-header">
+      <h1><i class="fas fa-exchange-alt"></i> Video Format Converter</h1>
+      <p>Convert between all popular video formats with highest quality</p>
+    </div>
+    
+    <div class="upload-container">
+      <i class="fas fa-file-video upload-icon"></i>
+      <h3 class="upload-text">Select video to convert</h3>
+      <p class="upload-subtext">or drop a video file here</p>
+      <button class="btn btn-video" id="browseBtn">
+        <i class="fas fa-arrow-up-from-bracket"></i> Select Video
+      </button>
+      <input type="file" id="fileInput" accept="video/*" hidden>
+    </div>
+    
+    <div class="options-container">
+      <h3 class="options-title"><i class="fas fa-cog"></i> Conversion Settings</h3>
+      
+      <div class="format-grid">
+        <div class="format-option selected" data-format="mp4"><i class="fas fa-file-video format-icon"></i><div>MP4</div></div>
+        <div class="format-option" data-format="avi"><i class="fas fa-file-video format-icon"></i><div>AVI</div></div>
+        <div class="format-option" data-format="mov"><i class="fas fa-file-video format-icon"></i><div>MOV</div></div>
+        <div class="format-option" data-format="webm"><i class="fas fa-file-video format-icon"></i><div>WebM</div></div>
+        <div class="format-option" data-format="mkv"><i class="fas fa-file-video format-icon"></i><div>MKV</div></div>
+        <div class="format-option" data-format="wmv"><i class="fas fa-file-video format-icon"></i><div>WMV</div></div>
+      </div>
+      
+      <div class="quality-control">
+        <div class="slider-container">
+          <div class="slider-label">
+            <span>Quality</span>
+            <span id="qualityValue">High</span>
+          </div>
+          <input type="range" min="1" max="3" value="3" class="slider" id="qualitySlider">
+          <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+            <span style="font-size: 12px;">Smaller Size</span>
+            <span style="font-size: 12px;">Better Quality</span>
+          </div>
+        </div>
+      </div>
+      
+      <button class="action-button" id="actionButton" disabled>
+        <i class="fas fa-exchange-alt"></i> Convert Video
+      </button>
+    </div>
+    
+    <div class="results-container" id="resultsContainer">
+      <h3 class="results-title">Conversion Complete</h3>
+      <div class="video-preview" id="videoPreview"><i class="fas fa-film"></i></div>
+      <div class="info-grid">
+        <div class="info-item"><div class="info-label">Original Format</div><div class="info-value" id="originalFormat">-</div></div>
+        <div class="info-item"><div class="info-label">Target Format</div><div class="info-value" id="targetFormat">-</div></div>
+        <div class="info-item"><div class="info-label">Original Size</div><div class="info-value" id="originalSize">-</div></div>
+        <div class="info-item"><div class="info-label">Converted Size</div><div class="info-value converted-value" id="convertedSize">-</div></div>
+      </div>
+      <a href="#" class="download-button" id="downloadButton"><i class="fas fa-download"></i> Download Converted Video</a>
+    </div>
+  </div>
+
+  <!-- Footer will be loaded by JavaScript -->
+  <div id="footer"></div>
+
+  <script src="../../Scripts/include.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const formatOptions = document.querySelectorAll('.format-option');
+      const qualitySlider = document.getElementById('qualitySlider');
+      const qualityValue = document.getElementById('qualityValue');
+      const actionButton = document.getElementById('actionButton');
+      const resultsContainer = document.getElementById('resultsContainer');
+      const downloadButton = document.getElementById('downloadButton');
+      const fileInput = document.getElementById('fileInput');
+      const browseBtn = document.getElementById('browseBtn');
+      const videoPreview = document.getElementById('videoPreview');
+
+      let selectedFile = null;
+      let selectedFormat = "mp4";
+
+      // Format selection
+      formatOptions.forEach(option => {
+        option.addEventListener('click', function() {
+          formatOptions.forEach(o => o.classList.remove('selected'));
+          this.classList.add('selected');
+          selectedFormat = this.dataset.format;
+          document.getElementById('targetFormat').textContent = selectedFormat.toUpperCase();
+        });
+      });
+
+      // Quality slider
+      qualitySlider.addEventListener('input', function() {
+        const values = ['Low', 'Medium', 'High'];
+        qualityValue.textContent = values[this.value - 1];
+      });
+
+      // File selection
+      browseBtn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+          selectedFile = this.files[0];
+          actionButton.disabled = false;
+
+          const fileName = selectedFile.name;
+          const fileSize = (selectedFile.size / (1024 * 1024)).toFixed(2);
+          const fileExtension = fileName.split('.').pop().toUpperCase();
+
+          document.getElementById('originalFormat').textContent = fileExtension;
+          document.getElementById('originalSize').textContent = `${fileSize} MB`;
+          document.getElementById('targetFormat').textContent = selectedFormat.toUpperCase();
+
+          // Preview original file
+          const url = URL.createObjectURL(selectedFile);
+          videoPreview.innerHTML = `<video src="${url}" controls width="100%" height="100%"></video>`;
+        }
+      });
+
+      // Convert button (real backend call)
+actionButton.addEventListener('click', async function() {
+  if (!selectedFile) return;
+
+  this.disabled = true;
+  this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
+
+  const formData = new FormData();
+  formData.append("video", selectedFile);
+  formData.append("format", selectedFormat);
+  formData.append("quality", qualitySlider.value);
+
+  try {
+    const res = await fetch("/convert", {   // ✅ same server, no hardcoded port
+      method: "POST",
+      body: formData
+    });
+
+    if (!res.ok) throw new Error("Conversion failed");
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+
+    // Update UI
+    resultsContainer.style.display = "block";
+    document.getElementById('convertedSize').textContent =
+      (blob.size / (1024 * 1024)).toFixed(2) + " MB";
+    downloadButton.href = url;
+    downloadButton.download = `converted.${selectedFormat}`;
+
+  } catch (err) {
+    alert("❌ Error: " + err.message);
+  }
+
+  this.innerHTML = '<i class="fas fa-exchange-alt"></i> Convert Video';
+  this.disabled = false;
+});
+    })
+  </script>
+</body>
+</html>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watermark Images - Media-Box</title>
+    <meta name="description" content="Add text or image watermarks to protect your photos. Customize position, opacity, and size.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../Styles/style.css">
+    <style>
+        .tool-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .tool-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .tool-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--accent-image);
+        }
+        
+        .tool-header p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .upload-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .upload-icon {
+            font-size: 60px;
+            color: var(--accent-image);
+            margin-bottom: 20px;
+        }
+        
+        .upload-text {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        
+        .upload-subtext {
+            color: var(--gray);
+            margin-bottom: 25px;
+        }
+        
+        .editor-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            display: none;
+        }
+        
+        .editor-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .image-preview {
+            flex: 2;
+            min-width: 300px;
+            position: relative;
+            border: 1px solid #e6e6f0;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f9fafb;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 100%;
+            display: block;
+        }
+        
+        .watermark-overlay {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+        
+        .editor-controls {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        .control-title {
+            color: var(--accent-image);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e6e6f0;
+            border-radius: 6px;
+        }
+        
+        .color-opacity {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .position-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .position-btn {
+            padding: 10px;
+            border: 1px solid #e6e6f0;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition);
+        }
+        
+        .position-btn:hover {
+            border-color: var(--accent-image);
+        }
+        
+        .position-btn.active {
+            border-color: var(--accent-image);
+            background: #fce8f3;
+            color: var(--accent-image);
+            font-weight: 600;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .action-button {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .apply-btn {
+            background: var(--accent-image);
+            color: white;
+        }
+        
+        .apply-btn:hover {
+            background: #e50c7a;
+        }
+        
+        .reset-btn {
+            background: #f9fafb;
+            color: var(--dark);
+            border: 1px solid #e6e6f0;
+        }
+        
+        .reset-btn:hover {
+            background: #e6e6f0;
+        }
+        
+        .download-section {
+            text-align: center;
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .download-button {
+            display: inline-block;
+            padding: 16px 40px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .download-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(75, 181, 67, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .tool-header h1 {
+                font-size: 2rem;
+            }
+            
+            .upload-container, .editor-container {
+                padding: 25px;
+            }
+            
+            .editor-area {
+                flex-direction: column;
+            }
+            
+            .image-preview {
+                height: 300px;
+            }
+            
+            .color-opacity {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation will be loaded by JavaScript -->
+    <div id="navbar"></div>
+
+    <div class="tool-container">
+        <div class="tool-header">
+            <h1><i class="fas fa-tint"></i> Watermark Images</h1>
+            <p>Protect your images with customizable text or logo watermarks</p>
+        </div>
+        
+        <div class="upload-container" id="uploadContainer">
+            <i class="fas fa-tint upload-icon"></i>
+            <h3 class="upload-text">Select image to add watermark</h3>
+            <p class="upload-subtext">or drop an image file here</p>
+            
+            <button class="btn btn-image" id="browseBtn">
+                <i class="fas fa-arrow-up-from-bracket"></i> Select Image
+            </button>
+            
+            <input type="file" id="fileInput" accept="image/*" hidden>
+        </div>
+        
+        <div class="editor-container" id="editorContainer">
+            <h3 class="options-title"><i class="fas fa-tint"></i> Watermark Editor</h3>
+            
+            <div class="editor-area">
+                <div class="image-preview" id="imagePreview">
+                    <img src="" class="preview-image" id="previewImage" alt="Image to watermark">
+                    <div class="watermark-overlay" id="watermarkOverlay">Your Watermark</div>
+                </div>
+                
+                <div class="editor-controls">
+                    <div class="control-group">
+                        <h4 class="control-title"><i class="fas fa-font"></i> Text Watermark</h4>
+                        <div class="input-group">
+                            <label for="watermarkText">Watermark Text</label>
+                            <input type="text" id="watermarkText" value="Your Watermark" placeholder="Enter watermark text">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="textColor">Text Color</label>
+                            <input type="color" id="textColor" value="#ffffff">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="fontSize">Font Size</label>
+                            <input type="range" id="fontSize" min="10" max="72" value="24">
+                            <span id="fontSizeValue">24px</span>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h4 class="control-title"><i class="fas fa-sliders-h"></i> Appearance</h4>
+                        <div class="color-opacity">
+                            <div class="input-group">
+                                <label for="opacity">Opacity</label>
+                                <input type="range" id="opacity" min="10" max="100" value="70">
+                                <span id="opacityValue">70%</span>
+                            </div>
+                            <div class="input-group">
+                                <label for="rotation">Rotation</label>
+                                <input type="range" id="rotation" min="0" max="360" value="0">
+                                <span id="rotationValue">0°</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <h4 class="control-title"><i class="fas fa-map-marker-alt"></i> Position</h4>
+                        <div class="position-grid">
+                            <div class="position-btn active" data-position="topleft">Top Left</div>
+                            <div class="position-btn" data-position="topcenter">Top Center</div>
+                            <div class="position-btn" data-position="topright">Top Right</div>
+                            <div class="position-btn" data-position="middleleft">Middle Left</div>
+                            <div class="position-btn" data-position="middlecenter">Center</div>
+                            <div class="position-btn" data-position="middleright">Middle Right</div>
+                            <div class="position-btn" data-position="bottomleft">Bottom Left</div>
+                            <div class="position-btn" data-position="bottomcenter">Bottom Center</div>
+                            <div class="position-btn" data-position="bottomright">Bottom Right</div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="action-button apply-btn" id="applyBtn">
+                            <i class="fas fa-check"></i> Apply Watermark
+                        </button>
+                        <button class="action-button reset-btn" id="resetBtn">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="download-section" id="downloadSection">
+            <a href="#" class="download-button" id="downloadButton">
+                <i class="fas fa-download"></i> Download Watermarked Image
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer will be loaded by JavaScript -->
+    <div id="footer"></div>
+
+    <script src="../../Scripts/include.js"></script>
+    <script src="../../Scripts/abc.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadContainer = document.getElementById('uploadContainer');
+            const editorContainer = document.getElementById('editorContainer');
+            const downloadSection = document.getElementById('downloadSection');
+            const fileInput = document.getElementById('fileInput');
+            const browseBtn = document.getElementById('browseBtn');
+            const previewImage = document.getElementById('previewImage');
+            const watermarkOverlay = document.getElementById('watermarkOverlay');
+            const watermarkText = document.getElementById('watermarkText');
+            const textColor = document.getElementById('textColor');
+            const fontSize = document.getElementById('fontSize');
+            const fontSizeValue = document.getElementById('fontSizeValue');
+            const opacity = document.getElementById('opacity');
+            const opacityValue = document.getElementById('opacityValue');
+            const rotation = document.getElementById('rotation');
+            const rotationValue = document.getElementById('rotationValue');
+            const positionButtons = document.querySelectorAll('.position-btn');
+            const applyBtn = document.getElementById('applyBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const downloadButton = document.getElementById('downloadButton');
+            
+            // Update watermark text
+            watermarkText.addEventListener('input', function() {
+                watermarkOverlay.textContent = this.value;
+            });
+            
+            // Update text color
+            textColor.addEventListener('input', function() {
+                watermarkOverlay.style.color = this.value;
+            });
+            
+            // Update font size
+            fontSize.addEventListener('input', function() {
+                const size = this.value;
+                fontSizeValue.textContent = `${size}px`;
+                watermarkOverlay.style.fontSize = `${size}px`;
+            });
+            
+            // Update opacity
+            opacity.addEventListener('input', function() {
+                const value = this.value;
+                opacityValue.textContent = `${value}%`;
+                watermarkOverlay.style.opacity = value / 100;
+            });
+            
+            // Update rotation
+            rotation.addEventListener('input', function() {
+                const value = this.value;
+                rotationValue.textContent = `${value}°`;
+                watermarkOverlay.style.transform = `rotate(${value}deg)`;
+            });
+            
+            // Position buttons
+            positionButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    positionButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const position = this.getAttribute('data-position');
+                    updateWatermarkPosition(position);
+                });
+            });
+            
+            function updateWatermarkPosition(position) {
+                // Reset all positions
+                watermarkOverlay.style.left = '';
+                watermarkOverlay.style.right = '';
+                watermarkOverlay.style.top = '';
+                watermarkOverlay.style.bottom = '';
+                watermarkOverlay.style.transform = '';
+                watermarkOverlay.style.transformOrigin = '';
+                
+                // Apply rotation if any
+                const rotationValue = rotation.value;
+                if (rotationValue !== '0') {
+                    watermarkOverlay.style.transform = `rotate(${rotationValue}deg)`;
+                }
+                
+                // Set position based on selection
+                switch(position) {
+                    case 'topleft':
+                        watermarkOverlay.style.left = '20px';
+                        watermarkOverlay.style.top = '20px';
+                        watermarkOverlay.style.transformOrigin = '0 0';
+                        break;
+                    case 'topcenter':
+                        watermarkOverlay.style.left = '50%';
+                        watermarkOverlay.style.top = '20px';
+                        watermarkOverlay.style.transform = `translateX(-50%) rotate(${rotationValue}deg)`;
+                        watermarkOverlay.style.transformOrigin = 'center top';
+                        break;
+                    case 'topright':
+                        watermarkOverlay.style.right = '20px';
+                        watermarkOverlay.style.top = '20px';
+                        watermarkOverlay.style.transformOrigin = '100% 0';
+                        break;
+                    case 'middleleft':
+                        watermarkOverlay.style.left = '20px';
+                        watermarkOverlay.style.top = '50%';
+                        watermarkOverlay.style.transform = `translateY(-50%) rotate(${rotationValue}deg)`;
+                        watermarkOverlay.style.transformOrigin = 'left center';
+                        break;
+                    case 'middlecenter':
+                        watermarkOverlay.style.left = '50%';
+                        watermarkOverlay.style.top = '50%';
+                        watermarkOverlay.style.transform = `translate(-50%, -50%) rotate(${rotationValue}deg)`;
+                        watermarkOverlay.style.transformOrigin = 'center center';
+                        break;
+                    case 'middleright':
+                        watermarkOverlay.style.right = '20px';
+                        watermarkOverlay.style.top = '50%';
+                        watermarkOverlay.style.transform = `translateY(-50%) rotate(${rotationValue}deg)`;
+                        watermarkOverlay.style.transformOrigin = 'right center';
+                        break;
+                    case 'bottomleft':
+                        watermarkOverlay.style.left = '20px';
+                        watermarkOverlay.style.bottom = '20px';
+                        watermarkOverlay.style.transformOrigin = '0 100%';
+                        break;
+                    case 'bottomcenter':
+                        watermarkOverlay.style.left = '50%';
+                        watermarkOverlay.style.bottom = '20px';
+                        watermarkOverlay.style.transform = `translateX(-50%) rotate(${rotationValue}deg)`;
+                        watermarkOverlay.style.transformOrigin = 'center bottom';
+                        break;
+                    case 'bottomright':
+                        watermarkOverlay.style.right = '20px';
+                        watermarkOverlay.style.bottom = '20px';
+                        watermarkOverlay.style.transformOrigin = '100% 100%';
+                        break;
+                }
+            }
+            
+            // File selection
+            browseBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewImage.src = e.target.result;
+                        
+                        // Show editor
+                        uploadContainer.style.display = 'none';
+                        editorContainer.style.display = 'block';
+                    }
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+            
+            // Apply watermark
+            applyBtn.addEventListener('click', function() {
+                // In a real app, this would apply the watermark to the image
+                // For this demo, we'll just show a success message and the download button
+                
+                this.innerHTML = '<i class="fas fa-check-circle"></i> Watermark Applied!';
+                downloadSection.style.display = 'block';
+                
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-check"></i> Apply Watermark';
+                }, 2000);
+            });
+            
+            // Reset settings
+            resetBtn.addEventListener('click', function() {
+                watermarkText.value = "Your Watermark";
+                watermarkOverlay.textContent = "Your Watermark";
+                
+                textColor.value = "#ffffff";
+                watermarkOverlay.style.color = "#ffffff";
+                
+                fontSize.value = 24;
+                fontSizeValue.textContent = "24px";
+                watermarkOverlay.style.fontSize = "24px";
+                
+                opacity.value = 70;
+                opacityValue.textContent = "70%";
+                watermarkOverlay.style.opacity = "0.7";
+                
+                rotation.value = 0;
+                rotationValue.textContent = "0°";
+                
+                positionButtons.forEach(btn => {
+                    if (btn.getAttribute('data-position') === 'middlecenter') {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+                
+                updateWatermarkPosition('middlecenter');
+            });
+            
+            // Download button
+            downloadButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('In a real application, this would download your watermarked image.');
+            });
+            
+            // Initialize position
+            updateWatermarkPosition('middlecenter');
+        });
+    </script>
+</body>
+</html>

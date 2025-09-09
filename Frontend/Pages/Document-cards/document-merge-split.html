@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merge & Split PDF - Media-Box</title>
+    <meta name="description" content="Merge multiple PDFs into one or split PDF into multiple files. Free online PDF tools.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../Styles/style.css">
+    <style>
+        .tool-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .tool-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .tool-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--accent-document);
+        }
+        
+        .tool-header p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            border-radius: 50px;
+            background: #f9fafb;
+            padding: 5px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .mode-btn {
+            padding: 12px 25px;
+            border: none;
+            background: transparent;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .mode-btn.active {
+            background: var(--accent-document);
+            color: white;
+        }
+        
+        .upload-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .upload-icon {
+            font-size: 60px;
+            color: var(--accent-document);
+            margin-bottom: 20px;
+        }
+        
+        .upload-text {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        
+        .upload-subtext {
+            color: var(--gray);
+            margin-bottom: 25px;
+        }
+        
+        .file-upload-area {
+            border: 2px dashed #e6e6f0;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 20px;
+            transition: var(--transition);
+        }
+        
+        .file-upload-area:hover {
+            border-color: var(--accent-document);
+        }
+        
+        .file-list {
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            background: #f9fafb;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+        
+        .file-icon {
+            color: var(--accent-document);
+            margin-right: 10px;
+        }
+        
+        .file-name {
+            flex: 1;
+            font-weight: 600;
+        }
+        
+        .file-pages {
+            color: var(--gray);
+            margin: 0 15px;
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .file-action-btn {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .file-action-btn:hover {
+            color: var(--accent-document);
+        }
+        
+        .split-options {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            display: none;
+        }
+        
+        .options-title {
+            color: var(--accent-document);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .split-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .method-option {
+            padding: 15px;
+            border: 2px solid #e6e6f0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .method-option:hover {
+            border-color: var(--accent-document);
+            background: #f0f5ff;
+        }
+        
+        .method-option.selected {
+            border-color: var(--accent-document);
+            background: #e0ebff;
+            font-weight: 600;
+            color: var(--accent-document);
+        }
+        
+        .method-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: #9ca3af;
+        }
+        
+        .method-option.selected .method-icon {
+            color: var(--accent-document);
+        }
+        
+        .range-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e6e6f0;
+            border-radius: 6px;
+        }
+        
+        .action-button {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: var(--accent-document);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+        }
+        
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .action-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .results-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+            display: none;
+            text-align: center;
+        }
+        
+        .results-title {
+            color: var(--accent-document);
+            margin-bottom: 20px;
+        }
+        
+        .download-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .download-button {
+            display: block;
+            padding: 16px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+        
+        .download-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(75, 181, 67, 0.3);
+        }
+        
+        .download-button.merge {
+            grid-column: 1 / -1;
+        }
+        
+        @media (max-width: 768px) {
+            .tool-header h1 {
+                font-size: 2rem;
+            }
+            
+            .upload-container, .split-options, .results-container {
+                padding: 25px;
+            }
+            
+            .split-methods {
+                grid-template-columns: 1fr;
+            }
+            
+            .range-inputs {
+                grid-template-columns: 1fr;
+            }
+            
+            .download-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation will be loaded by JavaScript -->
+    <div id="navbar"></div>
+
+    <div class="tool-container">
+        <div class="tool-header">
+            <h1><i class="fas fa-object-group"></i> Merge & Split PDF</h1>
+            <p>Combine multiple PDFs or split a PDF into multiple files</p>
+        </div>
+        
+        <div class="mode-selector">
+            <button class="mode-btn active" data-mode="merge">Merge PDF</button>
+            <button class="mode-btn" data-mode="split">Split PDF</button>
+        </div>
+        
+        <div class="upload-container" id="uploadContainer">
+            <i class="fas fa-file-pdf upload-icon"></i>
+            <h3 class="upload-text">Select PDF files to <span id="actionText">merge</span></h3>
+            <p class="upload-subtext">or drop PDF files here</p>
+            
+            <div class="file-upload-area" id="dropArea">
+                <i class="fas fa-cloud-upload-alt" style="font-size: 40px; color: #ccc; margin-bottom: 10px;"></i>
+                <p>Drag & drop PDFs here or click to browse</p>
+                <button class="btn btn-document" id="browseBtn">
+                    <i class="fas fa-arrow-up-from-bracket"></i> Select PDFs
+                </button>
+            </div>
+            
+            <input type="file" id="fileInput" accept=".pdf" multiple hidden>
+            
+            <div class="file-list" id="fileList">
+                <p>No PDFs selected</p>
+            </div>
+            
+            <div class="split-options" id="splitOptions">
+                <h3 class="options-title"><i class="fas fa-cog"></i> Split Options</h3>
+                
+                <div class="split-methods">
+                    <div class="method-option selected" data-method="range">
+                        <i class="fas fa-ruler-combined method-icon"></i>
+                        <div>Page Range</div>
+                    </div>
+                    <div class="method-option" data-method="every">
+                        <i class="fas fa-copy method-icon"></i>
+                        <div>Every Page</div>
+                    </div>
+                </div>
+                
+                <div class="range-inputs">
+                    <div class="input-group">
+                        <label for="startPage">Start Page</label>
+                        <input type="number" id="startPage" min="1" value="1">
+                    </div>
+                    <div class="input-group">
+                        <label for="endPage">End Page</label>
+                        <input type="number" id="endPage" min="1" value="1">
+                    </div>
+                </div>
+            </div>
+            
+            <button class="action-button" id="actionButton" disabled>
+                <i class="fas fa-object-group"></i> <span id="buttonText">Merge PDFs</span>
+            </button>
+        </div>
+        
+        <div class="results-container" id="resultsContainer">
+            <h3 class="results-title" id="resultsTitle">PDFs Successfully Merged!</h3>
+            
+            <div class="download-options" id="downloadOptions">
+                <a href="#" class="download-button merge" id="downloadButton">
+                    <i class="fas fa-download"></i> Download Merged PDF
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer will be loaded by JavaScript -->
+    <div id="footer"></div>
+
+    <script src="../../Scripts/include.js"></script>
+    <script src="../../Scripts/abc.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            const actionText = document.getElementById('actionText');
+            const buttonText = document.getElementById('buttonText');
+            const splitOptions = document.getElementById('splitOptions');
+            const uploadContainer = document.getElementById('uploadContainer');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const downloadOptions = document.getElementById('downloadOptions');
+            const fileInput = document.getElementById('fileInput');
+            const dropArea = document.getElementById('dropArea');
+            const browseBtn = document.getElementById('browseBtn');
+            const fileList = document.getElementById('fileList');
+            const actionButton = document.getElementById('actionButton');
+            const downloadButton = document.getElementById('downloadButton');
+            const methodOptions = document.querySelectorAll('.method-option');
+            const startPage = document.getElementById('startPage');
+            const endPage = document.getElementById('endPage');
+            
+            let currentMode = 'merge';
+            let selectedFiles = [];
+            
+            // Mode selection
+            modeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    modeButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    currentMode = this.getAttribute('data-mode');
+                    
+                    // Update UI based on mode
+                    if (currentMode === 'merge') {
+                        actionText.textContent = 'merge';
+                        buttonText.textContent = 'Merge PDFs';
+                        splitOptions.style.display = 'none';
+                        fileInput.setAttribute('multiple', '');
+                    } else {
+                        actionText.textContent = 'split';
+                        buttonText.textContent = 'Split PDF';
+                        splitOptions.style.display = 'block';
+                        fileInput.removeAttribute('multiple');
+                    }
+                    
+                    // Reset file selection
+                    selectedFiles = [];
+                    fileList.innerHTML = '<p>No PDFs selected</p>';
+                    actionButton.disabled = true;
+                });
+            });
+            
+            // Method selection
+            methodOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    methodOptions.forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+            
+            // File selection
+            browseBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            // Drag and drop
+            dropArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#3b82f6';
+                this.style.backgroundColor = '#f0f5ff';
+            });
+            
+            dropArea.addEventListener('dragleave', function() {
+                this.style.borderColor = '#e6e6f0';
+                this.style.backgroundColor = 'transparent';
+            });
+            
+            dropArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#e6e6f0';
+                this.style.backgroundColor = 'transparent';
+                
+                if (e.dataTransfer.files.length > 0) {
+                    handleFiles(e.dataTransfer.files);
+                }
+            });
+            
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    handleFiles(this.files);
+                }
+            });
+            
+            function handleFiles(files) {
+                selectedFiles = Array.from(files).filter(file => file.type === 'application/pdf');
+                
+                if (selectedFiles.length === 0) {
+                    fileList.innerHTML = '<p>No PDFs selected</p>';
+                    actionButton.disabled = true;
+                    return;
+                }
+                
+                // Update file list
+                fileList.innerHTML = '';
+                selectedFiles.forEach((file, index) => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.innerHTML = `
+                        <i class="fas fa-file-pdf file-icon"></i>
+                        <span class="file-name">${file.name}</span>
+                        <span class="file-pages">12 pages</span>
+                        <div class="file-actions">
+                            <button class="file-action-btn remove-file">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+                    fileList.appendChild(fileItem);
+                });
+                
+                actionButton.disabled = false;
+                
+                // For split mode, update page range
+                if (currentMode === 'split' && selectedFiles.length > 0) {
+                    endPage.value = 12; // Simulated page count
+                }
+            }
+            
+            // Action button
+            actionButton.addEventListener('click', function() {
+                // Simulate processing
+                this.disabled = true;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                
+                setTimeout(() => {
+                    // Show results after simulated processing
+                    uploadContainer.style.display = 'none';
+                    resultsContainer.style.display = 'block';
+                    
+                    if (currentMode === 'merge') {
+                        resultsTitle.textContent = 'PDFs Successfully Merged!';
+                        downloadOptions.innerHTML = `
+                            <a href="#" class="download-button merge" id="downloadButton">
+                                <i class="fas fa-download"></i> Download Merged PDF
+                            </a>
+                        `;
+                    } else {
+                        resultsTitle.textContent = 'PDF Successfully Split!';
+                        downloadOptions.innerHTML = `
+                            <a href="#" class="download-button" id="downloadPart1">
+                                <i class="fas fa-download"></i> Part 1 (pages 1-6)
+                            </a>
+                            <a href="#" class="download-button" id="downloadPart2">
+                                <i class="fas fa-download"></i> Part 2 (pages 7-12)
+                            </a>
+                        `;
+                    }
+                    
+                    // Reset button
+                    this.innerHTML = currentMode === 'merge' ? 
+                        '<i class="fas fa-object-group"></i> Merge PDFs' : 
+                        '<i class="fas fa-crop-alt"></i> Split PDF';
+                    this.disabled = false;
+                }, 2000);
+            });
+            
+            // Download button
+            downloadButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('In a real application, this would download your processed PDF.');
+            });
+        });
+    </script>
+</body>
+</html>
