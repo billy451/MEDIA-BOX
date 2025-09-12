@@ -417,112 +417,141 @@
     <script src="../../Scripts/include.js"></script>
     <script src="../../Scripts/abc.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const uploadContainer = document.getElementById('uploadContainer');
-            const editorContainer = document.getElementById('editorContainer');
-            const resultsContainer = document.getElementById('resultsContainer');
-            const fileInput = document.getElementById('fileInput');
-            const browseBtn = document.getElementById('browseBtn');
-            const previewVideo = document.getElementById('previewVideo');
-            const formatOptions = document.querySelectorAll('.format-option');
-            const bitrateSlider = document.getElementById('bitrateSlider');
-            const bitrateValue = document.getElementById('bitrateValue');
-            const extractButton = document.getElementById('extractButton');
-            const audioPreview = document.getElementById('audioPreview');
-            const formatValue = document.getElementById('formatValue');
-            const bitrateResult = document.getElementById('bitrateResult');
-            const durationValue = document.getElementById('durationValue');
-            const fileSizeValue = document.getElementById('fileSizeValue');
-            const audioFilename = document.getElementById('audioFilename');
-            const downloadButton = document.getElementById('downloadButton');
-            
-            let selectedFormat = 'mp3';
-            let videoDuration = 0;
-            
-            // Format selection
-            formatOptions.forEach(option => {
-                option.addEventListener('click', function() {
-                    formatOptions.forEach(o => o.classList.remove('selected'));
-                    this.classList.add('selected');
-                    selectedFormat = this.getAttribute('data-format');
-                    
-                    // Update filename extension
-                    const baseName = audioFilename.value.split('.')[0];
-                    audioFilename.value = `${baseName}.${selectedFormat}`;
-                });
+        document.addEventListener("DOMContentLoaded", function () {
+    const uploadContainer = document.getElementById("uploadContainer");
+    const editorContainer = document.getElementById("editorContainer");
+    const resultsContainer = document.getElementById("resultsContainer");
+    const fileInput = document.getElementById("fileInput");
+    const browseBtn = document.getElementById("browseBtn");
+    const previewVideo = document.getElementById("previewVideo");
+    const formatOptions = document.querySelectorAll(".format-option");
+    const bitrateSlider = document.getElementById("bitrateSlider");
+    const bitrateValue = document.getElementById("bitrateValue");
+    const extractButton = document.getElementById("extractButton");
+    const audioPreview = document.getElementById("audioPreview");
+    const formatValue = document.getElementById("formatValue");
+    const bitrateResult = document.getElementById("bitrateResult");
+    const durationValue = document.getElementById("durationValue");
+    const fileSizeValue = document.getElementById("fileSizeValue");
+    const audioFilename = document.getElementById("audioFilename");
+    const downloadButton = document.getElementById("downloadButton");
+
+    let selectedFormat = "mp3";
+    let videoDuration = 0;
+
+    // ✅ Format selection
+    formatOptions.forEach((option) => {
+        option.addEventListener("click", function () {
+            formatOptions.forEach((o) => o.classList.remove("selected"));
+            this.classList.add("selected");
+            selectedFormat = this.getAttribute("data-format");
+
+            // Update filename extension
+            const baseName = audioFilename.value.split(".")[0];
+            audioFilename.value = `${baseName}.${selectedFormat}`;
+        });
+    });
+
+    // ✅ Bitrate slider
+    bitrateSlider.addEventListener("input", function () {
+        const bitrates = ["128 kbps", "160 kbps", "192 kbps", "320 kbps"];
+        bitrateValue.textContent = bitrates[this.value - 1];
+    });
+
+    // ✅ File selection
+    browseBtn.addEventListener("click", () => {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener("change", function () {
+        if (this.files && this.files[0]) {
+            const file = this.files[0];
+            const fileURL = URL.createObjectURL(file);
+
+            previewVideo.src = fileURL;
+
+            previewVideo.addEventListener("loadedmetadata", function () {
+                videoDuration = previewVideo.duration;
+
+                const mins = Math.floor(videoDuration / 60);
+                const secs = Math.floor(videoDuration % 60);
+                durationValue.textContent = `${mins}:${secs.toString().padStart(2, "0")}`;
+
+                const bitrate = parseInt(bitrateValue.textContent);
+                const sizeMB = ((bitrate * videoDuration) / (8 * 1024)).toFixed(2);
+                fileSizeValue.textContent = `${sizeMB} MB`;
             });
-            
-            // Bitrate slider
-            bitrateSlider.addEventListener('input', function() {
-                const bitrates = ['128 kbps', '160 kbps', '192 kbps', '320 kbps'];
-                bitrateValue.textContent = bitrates[this.value - 1];
-            });
-            
-            // File selection
-            browseBtn.addEventListener('click', () => {
-                fileInput.click();
-            });
-            
-            fileInput.addEventListener('change', function() {
-                if (this.files && this.files[0]) {
-                    const file = this.files[0];
-                    const fileURL = URL.createObjectURL(file);
-                    
-                    previewVideo.src = fileURL;
-                    audioPreview.src = fileURL;
-                    
-                    // When video metadata is loaded, get the duration
-                    previewVideo.addEventListener('loadedmetadata', function() {
-                        videoDuration = previewVideo.duration;
-                        
-                        // Format duration for display
-                        const mins = Math.floor(videoDuration / 60);
-                        const secs = Math.floor(videoDuration % 60);
-                        durationValue.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
-                        
-                        // Estimate file size (for demo purposes)
-                        const bitrate = parseInt(bitrateValue.textContent);
-                        const sizeMB = ((bitrate * videoDuration) / (8 * 1024)).toFixed(2);
-                        fileSizeValue.textContent = `${sizeMB} MB`;
-                    });
-                    
-                    // Set filename based on video file
-                    const originalName = file.name.split('.')[0];
-                    audioFilename.value = `${originalName}.${selectedFormat}`;
-                    
-                    // Show editor
-                    uploadContainer.style.display = 'none';
-                    editorContainer.style.display = 'block';
-                }
-            });
-            
-            // Extract button
-extractButton.addEventListener('click', function() {
-    // Simulate extraction process
+
+            const originalName = file.name.split(".")[0];
+            audioFilename.value = `${originalName}.${selectedFormat}`;
+
+            uploadContainer.style.display = "none";
+            editorContainer.style.display = "block";
+        }
+    });
+
+    // ✅ Extract button
+    extractButton.addEventListener("click", function () {
+    if (!fileInput.files[0]) {
+        alert("Please select a video file first.");
+        return;
+    }
+
     this.disabled = true;
     this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Extracting...';
-    
-    setTimeout(() => {
-        // Show results after simulated extraction
-        editorContainer.style.display = 'none';
-        resultsContainer.style.display = 'block';
-        
-        // Update results with current settings
-        formatValue.textContent = selectedFormat.toUpperCase();
-        bitrateResult.textContent = bitrateValue.textContent;
-        
-        // Reset button
-        this.innerHTML = '<i class="fas fa-extract"></i> Extract Audio';
-        this.disabled = false;
-    }, 3000);
-});
-            
-            // Download button
-            downloadButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your extracted audio file.');
-            });
+
+    const formData = new FormData();
+    formData.append("video", fileInput.files[0]);
+    formData.append("format", selectedFormat);
+
+    fetch("/extract-audio", {
+        method: "POST",
+        body: formData,
+    })
+        .then((response) => {
+            if (!response.ok) throw new Error("Server error during extraction");
+            return response.json(); // ✅ Expect JSON, not blob
+        })
+        .then((data) => {
+            if (!data.success || !data.downloadUrl) {
+                throw new Error("Invalid response from server");
+            }
+
+            // Show results
+            editorContainer.style.display = "none";
+            resultsContainer.style.display = "block";
+
+            formatValue.textContent = selectedFormat.toUpperCase();
+            bitrateResult.textContent = bitrateValue.textContent;
+
+            const url = data.downloadUrl;
+            audioPreview.src = url;
+
+            // ✅ Dynamic filename
+            const downloadName = audioFilename.value || `extracted-audio.${selectedFormat}`;
+            downloadButton.href = url;
+            downloadButton.download = downloadName;
+
+            this.innerHTML = '<i class="fas fa-music"></i> Extract Audio';
+            this.disabled = false;
+        })
+        .catch((err) => {
+            console.error("Extraction error:", err);
+            alert("Failed to extract audio. Check backend logs.");
+            this.innerHTML = '<i class="fas fa-music"></i> Extract Audio';
+            this.disabled = false;
         });
+});
+
+// ✅ Download button check
+downloadButton.addEventListener("click", function (e) {
+    if (!this.href) {
+        e.preventDefault();
+        alert("No audio file available to download.");
+    }
+});
+        })
+
     </script>
 </body>
 </html>

@@ -337,84 +337,108 @@
     <script src="../../Scripts/include.js"></script>
     <script src="../../Scripts/abc.js"></script>
     <script>
-        // Additional functionality for image converter
-        document.addEventListener('DOMContentLoaded', function() {
-            const formatOptions = document.querySelectorAll('.format-option');
-            const qualitySlider = document.getElementById('qualitySlider');
-            const qualityValue = document.getElementById('qualityValue');
-            const actionButton = document.getElementById('actionButton');
-            const resultsContainer = document.getElementById('resultsContainer');
-            const downloadButton = document.getElementById('downloadButton');
-            
-            // Format selection
-            formatOptions.forEach(option => {
-                option.addEventListener('click', function() {
-                    formatOptions.forEach(o => o.classList.remove('selected'));
-                    this.classList.add('selected');
-                });
-            });
-            
-            // Quality slider
-            qualitySlider.addEventListener('input', function() {
-                qualityValue.textContent = `${this.value}%`;
-            });
-            
-            // File selection
-            const fileInput = document.getElementById('fileInput');
-            const browseBtn = document.getElementById('browseBtn');
-            
-            browseBtn.addEventListener('click', () => {
-                fileInput.click();
-            });
-            
-            fileInput.addEventListener('change', function() {
-                if (this.files && this.files[0]) {
-                    actionButton.disabled = false;
-                    
-                    // Update UI with file info
-                    const file = this.files[0];
-                    const fileName = file.name;
-                    const fileSize = (file.size / (1024 * 1024)).toFixed(2);
-                    const fileExtension = fileName.split('.').pop().toUpperCase();
-                    
-                    document.getElementById('originalFormat').textContent = fileExtension;
-                    document.getElementById('originalSize').textContent = `${fileSize} MB`;
-                    
-                    // Show selected format
-                    const selectedFormat = document.querySelector('.format-option.selected').getAttribute('data-format').toUpperCase();
-                    document.getElementById('targetFormat').textContent = selectedFormat;
-                }
-            });
-            
-            // Convert button
-            actionButton.addEventListener('click', function() {
-                // Simulate conversion process
-                this.disabled = true;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
-                
-                setTimeout(() => {
-                    // Show results after simulated conversion
-                    resultsContainer.style.display = 'block';
-                    
-                    // Simulate converted file size (70% of original)
-                    const originalSize = document.getElementById('originalSize').textContent;
-                    const originalSizeValue = parseFloat(originalSize);
-                    const convertedSizeValue = (originalSizeValue * 0.7).toFixed(2);
-                    
-                    document.getElementById('convertedSize').textContent = `${convertedSizeValue} MB`;
-                    
-                    // Reset button
-                    this.innerHTML = '<i class="fas fa-exchange-alt"></i> Convert Image';
-                    this.disabled = false;
-                }, 2000);
-            });
-            
-            // Download button
-            downloadButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your converted image.');
-            });
+document.addEventListener('DOMContentLoaded', function() {
+    const formatOptions = document.querySelectorAll('.format-option');
+    const qualitySlider = document.getElementById('qualitySlider');
+    const qualityValue = document.getElementById('qualityValue');
+    const actionButton = document.getElementById('actionButton');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const downloadButton = document.getElementById('downloadButton');
+
+    const fileInput = document.getElementById('fileInput');
+    const browseBtn = document.getElementById('browseBtn');
+
+    let selectedFile = null;
+
+    // Format selection
+    formatOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            formatOptions.forEach(o => o.classList.remove('selected'));
+            this.classList.add('selected');
+
+            // Update target format UI
+            const selectedFormat = this.getAttribute('data-format').toUpperCase();
+            document.getElementById('targetFormat').textContent = selectedFormat;
         });
-    </script>
+    });
+
+    // Quality slider
+    qualitySlider.addEventListener('input', function() {
+        qualityValue.textContent = `${this.value}%`;
+    });
+
+    // Browse button
+    browseBtn.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    // File selection
+    fileInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            selectedFile = this.files[0];
+            actionButton.disabled = false;
+
+            // File info
+            const fileName = selectedFile.name;
+            const fileSize = (selectedFile.size / (1024 * 1024)).toFixed(2);
+            const fileExtension = fileName.split('.').pop().toUpperCase();
+
+            document.getElementById('originalFormat').textContent = fileExtension;
+            document.getElementById('originalSize').textContent = `${fileSize} MB`;
+
+            // Update target format
+            const selectedFormat = document.querySelector('.format-option.selected')
+                .getAttribute('data-format')
+                .toUpperCase();
+            document.getElementById('targetFormat').textContent = selectedFormat;
+        }
+    });
+
+    // Convert button (real backend call)
+    actionButton.addEventListener('click', function() {
+        if (!selectedFile) return;
+
+        this.disabled = true;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
+
+        const formData = new FormData();
+        formData.append("image", selectedFile);
+        formData.append("format", document.querySelector('.format-option.selected').getAttribute('data-format'));
+        formData.append("quality", qualitySlider.value);
+
+        fetch("/convert", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                resultsContainer.style.display = 'block';
+
+                // Sizes
+                const convertedSizeMB = (data.convertedSize / (1024 * 1024)).toFixed(2);
+                document.getElementById('convertedSize').textContent = `${convertedSizeMB} MB`;
+                document.getElementById('targetFormat').textContent = data.format.toUpperCase();
+
+                // Download link
+                downloadButton.href = data.downloadUrl;
+                downloadButton.setAttribute("download", `converted.${data.format}`);
+                downloadButton.style.display = "block";
+            } else {
+                alert("Conversion failed: " + data.message);
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Server error during conversion");
+        })
+        .finally(() => {
+            this.innerHTML = '<i class="fas fa-exchange-alt"></i> Convert Image';
+            this.disabled = false;
+        });
+    });
+});
+</script>
+
 </body>
 </html>

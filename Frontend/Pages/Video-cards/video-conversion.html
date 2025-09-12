@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Convert Video Format - Media-Box</title>
-    <meta name="description" content="Convert videos between MP4, AVI, MOV, WebM and other formats. Free online video converter.">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../../Styles/style.css">
-    <style>
-        .tool-container {
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Convert Video Format - Media-Box</title>
+  <meta name="description" content="Convert videos between MP4, AVI, MOV, WebM and other formats. Free online video converter.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../Styles/style.css">
+  <style>
+    .tool-container {
             max-width: 1000px;
             margin: 40px auto;
             padding: 0 20px;
@@ -279,198 +279,166 @@
                 grid-template-columns: 1fr;
             }
         }
-    </style>
+  </style>
 </head>
 <body>
-    <!-- Navigation will be loaded by JavaScript -->
-    <div id="navbar"></div>
+  <!-- Navigation will be loaded by JavaScript -->
+  <div id="navbar"></div>
 
-    <div class="tool-container">
-        <div class="tool-header">
-            <h1><i class="fas fa-exchange-alt"></i> Video Format Converter</h1>
-            <p>Convert between all popular video formats with highest quality</p>
-        </div>
-        
-        <div class="upload-container">
-            <i class="fas fa-file-video upload-icon"></i>
-            <h3 class="upload-text">Select video to convert</h3>
-            <p class="upload-subtext">or drop a video file here</p>
-            
-            <button class="btn btn-video" id="browseBtn">
-                <i class="fas fa-arrow-up-from-bracket"></i> Select Video
-            </button>
-            
-            <input type="file" id="fileInput" accept="video/*" hidden>
-        </div>
-        
-        <div class="options-container">
-            <h3 class="options-title"><i class="fas fa-cog"></i> Conversion Settings</h3>
-            
-            <div class="format-grid">
-                <div class="format-option selected" data-format="mp4">
-                    <i class="fas fa-file-video format-icon"></i>
-                    <div>MP4</div>
-                </div>
-                <div class="format-option" data-format="avi">
-                    <i class="fas fa-file-video format-icon"></i>
-                    <div>AVI</div>
-                </div>
-                <div class="format-option" data-format="mov">
-                    <i class="fas fa-file-video format-icon"></i>
-                    <div>MOV</div>
-                </div>
-                <div class="format-option" data-format="webm">
-                    <i class="fas fa-file-video format-icon"></i>
-                    <div>WebM</div>
-                </div>
-                <div class="format-option" data-format="mkv">
-                    <i class="fas fa-file-video format-icon"></i>
-                    <div>MKV</div>
-                </div>
-                <div class="format-option" data-format="wmv">
-                    <i class="fas fa-file-video format-icon"></i>
-                    <div>WMV</div>
-                </div>
-            </div>
-            
-            <div class="quality-control">
-                <div class="slider-container">
-                    <div class="slider-label">
-                        <span>Quality</span>
-                        <span id="qualityValue">High</span>
-                    </div>
-                    <input type="range" min="1" max="3" value="3" class="slider" id="qualitySlider">
-                    <div style="display: flex; justify-content: space-between; margin-top: 5px;">
-                        <span style="font-size: 12px;">Smaller Size</span>
-                        <span style="font-size: 12px;">Better Quality</span>
-                    </div>
-                </div>
-            </div>
-            
-            <button class="action-button" id="actionButton" disabled>
-                <i class="fas fa-exchange-alt"></i> Convert Video
-            </button>
-        </div>
-        
-        <div class="results-container" id="resultsContainer">
-            <h3 class="results-title">Conversion Complete</h3>
-            
-            <div class="video-preview">
-                <i class="fas fa-film"></i>
-                <div class="play-btn"><i class="fas fa-play"></i></div>
-            </div>
-            
-            <div class="info-grid">
-                <div class="info-item">
-                    <div class="info-label">Original Format</div>
-                    <div class="info-value" id="originalFormat">-</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Target Format</div>
-                    <div class="info-value" id="targetFormat">-</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Original Size</div>
-                    <div class="info-value" id="originalSize">-</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Converted Size</div>
-                    <div class="info-value converted-value" id="convertedSize">-</div>
-                </div>
-            </div>
-            
-            <a href="#" class="download-button" id="downloadButton">
-                <i class="fas fa-download"></i> Download Converted Video
-            </a>
-        </div>
+  <div class="tool-container">
+    <div class="tool-header">
+      <h1><i class="fas fa-exchange-alt"></i> Video Format Converter</h1>
+      <p>Convert between all popular video formats with highest quality</p>
     </div>
+    
+    <div class="upload-container">
+      <i class="fas fa-file-video upload-icon"></i>
+      <h3 class="upload-text">Select video to convert</h3>
+      <p class="upload-subtext">or drop a video file here</p>
+      <button class="btn btn-video" id="browseBtn">
+        <i class="fas fa-arrow-up-from-bracket"></i> Select Video
+      </button>
+      <input type="file" id="fileInput" accept="video/*" hidden>
+    </div>
+    
+    <div class="options-container">
+      <h3 class="options-title"><i class="fas fa-cog"></i> Conversion Settings</h3>
+      
+      <div class="format-grid">
+        <div class="format-option selected" data-format="mp4"><i class="fas fa-file-video format-icon"></i><div>MP4</div></div>
+        <div class="format-option" data-format="avi"><i class="fas fa-file-video format-icon"></i><div>AVI</div></div>
+        <div class="format-option" data-format="mov"><i class="fas fa-file-video format-icon"></i><div>MOV</div></div>
+        <div class="format-option" data-format="webm"><i class="fas fa-file-video format-icon"></i><div>WebM</div></div>
+        <div class="format-option" data-format="mkv"><i class="fas fa-file-video format-icon"></i><div>MKV</div></div>
+        <div class="format-option" data-format="wmv"><i class="fas fa-file-video format-icon"></i><div>WMV</div></div>
+      </div>
+      
+      <div class="quality-control">
+        <div class="slider-container">
+          <div class="slider-label">
+            <span>Quality</span>
+            <span id="qualityValue">High</span>
+          </div>
+          <input type="range" min="1" max="3" value="3" class="slider" id="qualitySlider">
+          <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+            <span style="font-size: 12px;">Smaller Size</span>
+            <span style="font-size: 12px;">Better Quality</span>
+          </div>
+        </div>
+      </div>
+      
+      <button class="action-button" id="actionButton" disabled>
+        <i class="fas fa-exchange-alt"></i> Convert Video
+      </button>
+    </div>
+    
+    <div class="results-container" id="resultsContainer">
+      <h3 class="results-title">Conversion Complete</h3>
+      <div class="video-preview" id="videoPreview"><i class="fas fa-film"></i></div>
+      <div class="info-grid">
+        <div class="info-item"><div class="info-label">Original Format</div><div class="info-value" id="originalFormat">-</div></div>
+        <div class="info-item"><div class="info-label">Target Format</div><div class="info-value" id="targetFormat">-</div></div>
+        <div class="info-item"><div class="info-label">Original Size</div><div class="info-value" id="originalSize">-</div></div>
+        <div class="info-item"><div class="info-label">Converted Size</div><div class="info-value converted-value" id="convertedSize">-</div></div>
+      </div>
+      <a href="#" class="download-button" id="downloadButton"><i class="fas fa-download"></i> Download Converted Video</a>
+    </div>
+  </div>
 
-    <!-- Footer will be loaded by JavaScript -->
-    <div id="footer"></div>
+  <!-- Footer will be loaded by JavaScript -->
+  <div id="footer"></div>
 
-    <script src="../../Scripts/include.js"></script>
-    <script src="../../Scripts/abc.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const formatOptions = document.querySelectorAll('.format-option');
-            const qualitySlider = document.getElementById('qualitySlider');
-            const qualityValue = document.getElementById('qualityValue');
-            const actionButton = document.getElementById('actionButton');
-            const resultsContainer = document.getElementById('resultsContainer');
-            const downloadButton = document.getElementById('downloadButton');
-            
-            // Format selection
-            formatOptions.forEach(option => {
-                option.addEventListener('click', function() {
-                    formatOptions.forEach(o => o.classList.remove('selected'));
-                    this.classList.add('selected');
-                });
-            });
-            
-            // Quality slider
-            qualitySlider.addEventListener('input', function() {
-                const values = ['Low', 'Medium', 'High'];
-                qualityValue.textContent = values[this.value - 1];
-            });
-            
-            // File selection
-            const fileInput = document.getElementById('fileInput');
-            const browseBtn = document.getElementById('browseBtn');
-            
-            browseBtn.addEventListener('click', () => {
-                fileInput.click();
-            });
-            
-            fileInput.addEventListener('change', function() {
-                if (this.files && this.files[0]) {
-                    actionButton.disabled = false;
-                    
-                    // Update UI with file info
-                    const file = this.files[0];
-                    const fileName = file.name;
-                    const fileSize = (file.size / (1024 * 1024)).toFixed(2);
-                    const fileExtension = fileName.split('.').pop().toUpperCase();
-                    
-                    document.getElementById('originalFormat').textContent = fileExtension;
-                    document.getElementById('originalSize').textContent = `${fileSize} MB`;
-                    
-                    // Show selected format
-                    const selectedFormat = document.querySelector('.format-option.selected').getAttribute('data-format').toUpperCase();
-                    document.getElementById('targetFormat').textContent = selectedFormat;
-                }
-            });
-            
-            // Convert button
-            actionButton.addEventListener('click', function() {
-                // Simulate conversion process
-                this.disabled = true;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
-                
-                setTimeout(() => {
-                    // Show results after simulated conversion
-                    resultsContainer.style.display = 'block';
-                    
-                    // Simulate converted file size
-                    const originalSize = document.getElementById('originalSize').textContent;
-                    const originalSizeValue = parseFloat(originalSize);
-                    const qualityLevel = parseInt(qualitySlider.value);
-                    const sizeFactors = [0.8, 1.0, 1.2]; // Low, Medium, High
-                    const convertedSizeValue = (originalSizeValue * sizeFactors[qualityLevel - 1]).toFixed(2);
-                    
-                    document.getElementById('convertedSize').textContent = `${convertedSizeValue} MB`;
-                    
-                    // Reset button
-                    this.innerHTML = '<i class="fas fa-exchange-alt"></i> Convert Video';
-                    this.disabled = false;
-                }, 3000);
-            });
-            
-            // Download button
-            downloadButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your converted video.');
-            });
+  <script src="../../Scripts/include.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const formatOptions = document.querySelectorAll('.format-option');
+      const qualitySlider = document.getElementById('qualitySlider');
+      const qualityValue = document.getElementById('qualityValue');
+      const actionButton = document.getElementById('actionButton');
+      const resultsContainer = document.getElementById('resultsContainer');
+      const downloadButton = document.getElementById('downloadButton');
+      const fileInput = document.getElementById('fileInput');
+      const browseBtn = document.getElementById('browseBtn');
+      const videoPreview = document.getElementById('videoPreview');
+
+      let selectedFile = null;
+      let selectedFormat = "mp4";
+
+      // Format selection
+      formatOptions.forEach(option => {
+        option.addEventListener('click', function() {
+          formatOptions.forEach(o => o.classList.remove('selected'));
+          this.classList.add('selected');
+          selectedFormat = this.dataset.format;
+          document.getElementById('targetFormat').textContent = selectedFormat.toUpperCase();
         });
-    </script>
+      });
+
+      // Quality slider
+      qualitySlider.addEventListener('input', function() {
+        const values = ['Low', 'Medium', 'High'];
+        qualityValue.textContent = values[this.value - 1];
+      });
+
+      // File selection
+      browseBtn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+          selectedFile = this.files[0];
+          actionButton.disabled = false;
+
+          const fileName = selectedFile.name;
+          const fileSize = (selectedFile.size / (1024 * 1024)).toFixed(2);
+          const fileExtension = fileName.split('.').pop().toUpperCase();
+
+          document.getElementById('originalFormat').textContent = fileExtension;
+          document.getElementById('originalSize').textContent = `${fileSize} MB`;
+          document.getElementById('targetFormat').textContent = selectedFormat.toUpperCase();
+
+          // Preview original file
+          const url = URL.createObjectURL(selectedFile);
+          videoPreview.innerHTML = `<video src="${url}" controls width="100%" height="100%"></video>`;
+        }
+      });
+
+      // Convert button (real backend call)
+actionButton.addEventListener('click', async function() {
+  if (!selectedFile) return;
+
+  this.disabled = true;
+  this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
+
+  const formData = new FormData();
+  formData.append("video", selectedFile);
+  formData.append("format", selectedFormat);
+  formData.append("quality", qualitySlider.value);
+
+  try {
+    const res = await fetch("/convert-video", {   // ✅ same server, no hardcoded port
+      method: "POST",
+      body: formData
+    });
+
+    if (!res.ok) throw new Error("Conversion failed");
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+
+    // Update UI
+    resultsContainer.style.display = "block";
+    document.getElementById('convertedSize').textContent =
+      (blob.size / (1024 * 1024)).toFixed(2) + " MB";
+    downloadButton.href = url;
+    downloadButton.download = `converted.${selectedFormat}`;
+
+  } catch (err) {
+    alert("❌ Error: " + err.message);
+  }
+
+  this.innerHTML = '<i class="fas fa-exchange-alt"></i> Convert Video';
+  this.disabled = false;
+});
+    })
+  </script>
 </body>
 </html>

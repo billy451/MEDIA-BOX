@@ -360,77 +360,102 @@
     <script src="../../Scripts/include.js"></script>
     <script src="../../Scripts/abc.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const languageOptions = document.querySelectorAll('.language-option');
-            const outputFormat = document.getElementById('outputFormat');
-            const actionButton = document.getElementById('actionButton');
-            const resultsContainer = document.getElementById('resultsContainer');
-            const textPreview = document.getElementById('textPreview');
-            
-            // Language selection
-            languageOptions.forEach(option => {
-                option.addEventListener('click', function() {
-                    languageOptions.forEach(o => o.classList.remove('selected'));
-                    this.classList.add('selected');
-                });
-            });
-            
-            // File selection
-            const fileInput = document.getElementById('fileInput');
-            const browseBtn = document.getElementById('browseBtn');
-            
-            browseBtn.addEventListener('click', () => {
-                fileInput.click();
-            });
-            
-            fileInput.addEventListener('change', function() {
-                if (this.files && this.files[0]) {
-                    actionButton.disabled = false;
-                    
-                    // Update UI with file info
-                    const file = this.files[0];
-                    const fileName = file.name;
-                    const fileExtension = fileName.split('.').pop().toUpperCase();
-                    
-                    document.getElementById('originalFormat').textContent = fileExtension;
-                }
-            });
-            
-            // OCR button
-            actionButton.addEventListener('click', function() {
-                // Simulate OCR process
-                this.disabled = true;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
-                
-                setTimeout(() => {
-                    // Show results after simulated OCR
-                    resultsContainer.style.display = 'block';
-                    
-                    // Update results with current settings
-                    const selectedLanguage = document.querySelector('.language-option.selected').textContent;
-                    const selectedFormat = outputFormat.options[outputFormat.selectedIndex].text;
-                    
-                    document.getElementById('outputFormatValue').textContent = selectedFormat;
-                    document.getElementById('languageValue').textContent = selectedLanguage;
-                    document.getElementById('confidenceValue').textContent = "95%";
-                    
-                    // Reset button
-                    this.innerHTML = '<i class="fas fa-eye"></i> Extract Text';
-                    this.disabled = false;
-                }, 3000);
-            });
-            
-            // Download buttons
-            document.getElementById('downloadDocButton').addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your document as a Word file.');
-            });
-            
-            document.getElementById('downloadPdfButton').addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your document as a searchable PDF.');
-            });
+document.addEventListener('DOMContentLoaded', function() {
+    const languageOptions = document.querySelectorAll('.language-option');
+    const outputFormat = document.getElementById('outputFormat');
+    const actionButton = document.getElementById('actionButton');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const textPreview = document.getElementById('textPreview');
+    const fileInput = document.getElementById('fileInput');
+    const browseBtn = document.getElementById('browseBtn');
+
+    let selectedLanguage = "eng";
+    let uploadedFile = null;
+
+    // Language selection
+    languageOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            languageOptions.forEach(o => o.classList.remove('selected'));
+            this.classList.add('selected');
+            selectedLanguage = this.getAttribute("data-language");
         });
-    </script>
+    });
+
+    // File selection
+    browseBtn.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            uploadedFile = this.files[0];
+            actionButton.disabled = false;
+
+            const fileName = uploadedFile.name;
+            const fileExtension = fileName.split('.').pop().toUpperCase();
+            document.getElementById('originalFormat').textContent = fileExtension;
+        }
+    });
+
+    // OCR button
+    actionButton.addEventListener('click', async function() {
+        if (!uploadedFile) return alert("Please upload a file first!");
+
+        this.disabled = true;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+        const formData = new FormData();
+        formData.append("file", uploadedFile);
+        formData.append("language", selectedLanguage);
+        formData.append("outputFormat", outputFormat.value);
+
+        try {
+            const response = await fetch("/ocr", {
+                method: "POST",
+                body: formData,
+            });
+
+            if (!response.ok) throw new Error("OCR failed");
+
+            const result = await response.json();
+
+            // Show results
+            resultsContainer.style.display = 'block';
+            textPreview.textContent = result.text || "No text extracted";
+
+            document.getElementById('outputFormatValue').textContent = outputFormat.options[outputFormat.selectedIndex].text;
+            document.getElementById('languageValue').textContent = selectedLanguage;
+            document.getElementById('confidenceValue').textContent = result.confidence || "N/A";
+
+            // Enable download buttons
+            document.getElementById('downloadDocButton').onclick = () => {
+                const blob = new Blob([result.text], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "ocr.docx";
+                a.click();
+            };
+
+            document.getElementById('downloadPdfButton').onclick = () => {
+                const blob = new Blob([result.text], { type: "application/pdf" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "ocr.pdf";
+                a.click();
+            };
+
+        } catch (err) {
+            console.error("Error:", err);
+            alert("Error extracting text");
+        }
+
+        this.innerHTML = '<i class="fas fa-eye"></i> Extract Text';
+        this.disabled = false;
+    });
+});
+</script>
+
 </body>
 </html>

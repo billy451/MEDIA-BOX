@@ -317,77 +317,112 @@
 
     <script src="../../Scripts/include.js"></script>
     <script src="../../Scripts/abc.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const formatOptions = document.querySelectorAll('.format-option');
-            const actionButton = document.getElementById('actionButton');
-            const resultsContainer = document.getElementById('resultsContainer');
-            const downloadButton = document.getElementById('downloadButton');
-            
-            // Format selection
-            formatOptions.forEach(option => {
-                option.addEventListener('click', function() {
-                    formatOptions.forEach(o => o.classList.remove('selected'));
-                    this.classList.add('selected');
-                });
-            });
-            
-            // File selection
-            const fileInput = document.getElementById('fileInput');
-            const browseBtn = document.getElementById('browseBtn');
-            
-            browseBtn.addEventListener('click', () => {
-                fileInput.click();
-            });
-            
-            fileInput.addEventListener('change', function() {
-                if (this.files && this.files[0]) {
-                    actionButton.disabled = false;
-                    
-                    // Update UI with file info
-                    const file = this.files[0];
-                    const fileName = file.name;
-                    const fileSize = (file.size / 1024).toFixed(2);
-                    const fileExtension = fileName.split('.').pop().toUpperCase();
-                    
-                    document.getElementById('originalFormat').textContent = fileExtension;
-                    document.getElementById('originalSize').textContent = `${fileSize} KB`;
-                    
-                    // Show selected format
-                    const selectedFormat = document.querySelector('.format-option.selected').getAttribute('data-format').toUpperCase();
-                    document.getElementById('targetFormat').textContent = selectedFormat;
-                }
-            });
-            
-            // Convert button
-            actionButton.addEventListener('click', function() {
-                // Simulate conversion process
-                this.disabled = true;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
-                
-                setTimeout(() => {
-                    // Show results after simulated conversion
-                    resultsContainer.style.display = 'block';
-                    
-                    // Simulate converted file size
-                    const originalSize = document.getElementById('originalSize').textContent;
-                    const originalSizeValue = parseFloat(originalSize);
-                    const convertedSizeValue = (originalSizeValue * 0.9).toFixed(2);
-                    
-                    document.getElementById('convertedSize').textContent = `${convertedSizeValue} KB`;
-                    
-                    // Reset button
-                    this.innerHTML = '<i class="fas fa-exchange-alt"></i> Convert Document';
-                    this.disabled = false;
-                }, 2000);
-            });
-            
-            // Download button
-            downloadButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your converted document.');
-            });
-        });
-    </script>
+ <script>
+document.addEventListener("DOMContentLoaded", function () {
+  const formatOptions = document.querySelectorAll(".format-option");
+  const actionButton = document.getElementById("actionButton");
+  const resultsContainer = document.getElementById("resultsContainer");
+  const downloadButton = document.getElementById("downloadButton");
+
+  const fileInput = document.getElementById("fileInput");
+  const browseBtn = document.getElementById("browseBtn");
+
+  let currentBlob = null;
+
+  // Select format
+  formatOptions.forEach((option) => {
+    option.addEventListener("click", function () {
+      formatOptions.forEach((o) => o.classList.remove("selected"));
+      this.classList.add("selected");
+      document.getElementById("targetFormat").textContent =
+        this.getAttribute("data-format").toUpperCase();
+    });
+  });
+
+  // Open file picker
+  browseBtn.addEventListener("click", () => {
+    fileInput.click();
+  });
+
+  // Show selected file info
+  fileInput.addEventListener("change", function () {
+    if (this.files && this.files[0]) {
+      actionButton.disabled = false;
+
+      const file = this.files[0];
+      const fileName = file.name;
+      const fileSize = (file.size / 1024).toFixed(2);
+      const fileExtension = fileName.split(".").pop().toUpperCase();
+
+      document.getElementById("originalFormat").textContent = fileExtension;
+      document.getElementById("originalSize").textContent = `${fileSize} KB`;
+
+      const selectedFormat = document
+        .querySelector(".format-option.selected")
+        .getAttribute("data-format")
+        .toUpperCase();
+      document.getElementById("targetFormat").textContent = selectedFormat;
+    }
+  });
+
+  // Convert button
+  actionButton.addEventListener("click", async function () {
+    const file = fileInput.files[0];
+    const targetFormat = document
+      .querySelector(".format-option.selected")
+      .getAttribute("data-format");
+
+    if (!file || !targetFormat) {
+      alert("Please select a file and target format");
+      return;
+    }
+
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("format", targetFormat);
+
+    try {
+      const response = await fetch("/convert-document", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) throw new Error("Conversion failed");
+
+      const blob = await response.blob();
+      currentBlob = blob; // Save blob for later download
+      const convertedSizeValue = (blob.size / 1024).toFixed(2);
+
+      // Show results
+      resultsContainer.style.display = "block";
+      document.getElementById("convertedSize").textContent =
+        `${convertedSizeValue} KB`;
+
+      // Enable download button
+      downloadButton.onclick = () => {
+        const url = window.URL.createObjectURL(currentBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `converted.${targetFormat}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      };
+    } catch (err) {
+      alert("Error: " + err.message);
+    }
+
+    this.innerHTML =
+      '<i class="fas fa-exchange-alt"></i> Convert Document';
+    this.disabled = false;
+  });
+});
+</script>
+
+
 </body>
 </html>

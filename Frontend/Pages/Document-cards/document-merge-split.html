@@ -526,48 +526,68 @@
             }
             
             // Action button
-            actionButton.addEventListener('click', function() {
-                // Simulate processing
-                this.disabled = true;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
-                
-                setTimeout(() => {
-                    // Show results after simulated processing
-                    uploadContainer.style.display = 'none';
-                    resultsContainer.style.display = 'block';
-                    
-                    if (currentMode === 'merge') {
-                        resultsTitle.textContent = 'PDFs Successfully Merged!';
-                        downloadOptions.innerHTML = `
-                            <a href="#" class="download-button merge" id="downloadButton">
-                                <i class="fas fa-download"></i> Download Merged PDF
-                            </a>
-                        `;
-                    } else {
-                        resultsTitle.textContent = 'PDF Successfully Split!';
-                        downloadOptions.innerHTML = `
-                            <a href="#" class="download-button" id="downloadPart1">
-                                <i class="fas fa-download"></i> Part 1 (pages 1-6)
-                            </a>
-                            <a href="#" class="download-button" id="downloadPart2">
-                                <i class="fas fa-download"></i> Part 2 (pages 7-12)
-                            </a>
-                        `;
-                    }
-                    
-                    // Reset button
-                    this.innerHTML = currentMode === 'merge' ? 
-                        '<i class="fas fa-object-group"></i> Merge PDFs' : 
-                        '<i class="fas fa-crop-alt"></i> Split PDF';
-                    this.disabled = false;
-                }, 2000);
-            });
-            
-            // Download button
-            downloadButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your processed PDF.');
-            });
+// Action button
+actionButton.addEventListener('click', async function () {
+    if (selectedFiles.length === 0) {
+        alert("Please upload a PDF");
+        return;
+    }
+
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+    const formData = new FormData();
+
+    try {
+        let response;
+
+        if (currentMode === "merge") {
+            // ✅ match backend: files
+            selectedFiles.forEach(file => formData.append("files", file));
+            response = await fetch("/merge-pdf", { method: "POST", body: formData });
+        } else {
+            // ✅ match backend: file + startPage + endPage
+            formData.append("file", selectedFiles[0]);
+            formData.append("startPage", startPage.value);
+            formData.append("endPage", endPage.value);
+            response = await fetch("/split-pdf", { method: "POST", body: formData });
+        }
+
+        if (!response.ok) throw new Error("Server error");
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+
+        uploadContainer.style.display = "none";
+        resultsContainer.style.display = "block";
+
+        if (currentMode === "merge") {
+            resultsTitle.textContent = "PDFs Successfully Merged!";
+            downloadOptions.innerHTML = `
+                <a href="${url}" class="download-button merge" download="merged.pdf">
+                    <i class="fas fa-download"></i> Download Merged PDF
+                </a>
+            `;
+        } else {
+            resultsTitle.textContent = "PDF Successfully Split!";
+            downloadOptions.innerHTML = `
+                <a href="${url}" class="download-button" download="split.pdf">
+                    <i class="fas fa-download"></i> Download Split PDF
+                </a>
+            `;
+        }
+    } catch (err) {
+        console.error("❌ Error:", err);
+        alert("Error processing PDF");
+    }
+
+    this.innerHTML = currentMode === 'merge' ?
+        '<i class="fas fa-object-group"></i> Merge PDFs' :
+        '<i class="fas fa-crop-alt"></i> Split PDF';
+    this.disabled = false;
+});
+
+
         });
     </script>
 </body>

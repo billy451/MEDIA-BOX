@@ -516,28 +516,45 @@
             });
             
             // Trim button
-            trimButton.addEventListener('click', function() {
-                // Simulate trimming process
-                this.disabled = true;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Trimming...';
-                
-                setTimeout(() => {
-                    // Show results after simulated trimming
-                    editorContainer.style.display = 'none';
-                    resultsContainer.style.display = 'block';
-                    
-                    // Reset button
-                    this.innerHTML = '<i class="fas fa-cut"></i> Trim Video';
-                    this.disabled = false;
-                }, 3000);
-            });
-            
-            // Download button
-            downloadButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your trimmed video.');
-            });
+            trimButton.addEventListener('click', async function () {
+    if (!fileInput.files[0]) return;
+
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Trimming...';
+
+    const formData = new FormData();
+    formData.append("video", fileInput.files[0]);
+    formData.append("startTime", startTime.value);
+    formData.append("endTime", endTime.value);
+
+    try {
+        const res = await fetch("/trim-video", {
+            method: "POST",
+            body: formData
         });
+
+        if (!res.ok) throw new Error("Trimming failed");
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+
+        // Show results
+        editorContainer.style.display = 'none';
+        resultsContainer.style.display = 'block';
+        trimPreview.src = url;
+
+        // Setup download
+        downloadButton.href = url;
+        downloadButton.download = videoFilename.value || "trimmed-video.mp4";
+
+    } catch (err) {
+        alert("❌ Error: " + err.message);
+    }
+
+    this.innerHTML = '<i class="fas fa-cut"></i> Trim Video';
+    this.disabled = false;
+});
+        })
     </script>
 </body>
 </html>

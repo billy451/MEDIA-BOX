@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -573,28 +573,44 @@
             });
             
             // Merge button
-            mergeButton.addEventListener('click', function() {
-                // Simulate merging process
-                this.disabled = true;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Merging...';
-                
-                setTimeout(() => {
-                    // Show results after simulated merging
-                    editorContainer.style.display = 'none';
-                    resultsContainer.style.display = 'block';
-                    
-                    // Reset button
-                    this.innerHTML = '<i class="fas fa-object-group"></i> Merge Videos';
-                    this.disabled = false;
-                }, 3000);
-            });
-            
-            // Download button
-            downloadButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your merged video.');
-            });
-        });
+        mergeButton.addEventListener("click", function () {
+    if (selectedVideos.length < 2) {
+        alert("Please select at least 2 videos to merge.");
+        return;
+    }
+
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Merging...';
+
+    const formData = new FormData();
+    selectedVideos.forEach(video => formData.append("videos", video));
+    formData.append("format", document.getElementById("outputFormat").value);
+
+    fetch("/merge-videos", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (!data.success) throw new Error("Merge failed");
+
+        editorContainer.style.display = "none";
+        resultsContainer.style.display = "block";
+
+        mergedPreview.src = data.downloadUrl;
+        downloadButton.href = data.downloadUrl;
+        downloadButton.download = videoFilename.value || "merged-video.mp4";
+    })
+    .catch(err => {
+        console.error("Merge error:", err);
+        alert("Failed to merge videos. Check backend logs.");
+    })
+    .finally(() => {
+        mergeButton.disabled = false;
+        mergeButton.innerHTML = '<i class="fas fa-object-group"></i> Merge Videos';
+    });
+});
+        })
     </script>
 </body>
-</html>
+</html> -->

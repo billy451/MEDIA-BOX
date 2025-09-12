@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image Compressor - Media-Box</title>
-    <meta name="description" content="Compress JPG, PNG, SVG, and GIF images while maintaining quality. Reduce file size for faster websites and apps.">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../../Styles/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Compressor - Media-Box</title>
+  <meta name="description" content="Compress JPG, PNG, SVG, and GIF images while maintaining quality. Reduce file size for faster websites and apps.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../Styles/style.css">
     <style>
         .tool-container {
             max-width: 1000px;
@@ -254,187 +254,183 @@
         }
     </style>
 </head>
-<body>
-    <!-- Navigation will be loaded by JavaScript -->
-    <div id="navbar"></div>
+<body class="compressor-page"><!-- add body class to identify this tool -->
+  <div id="navbar"></div>
 
-    <div class="tool-container">
-        <div class="tool-header">
-            <h1><i class="fas fa-compress-arrows-alt"></i> Image Compressor</h1>
-            <p>Reduce image file size without sacrificing quality</p>
-        </div>
-        
-        <div class="upload-container">
-            <i class="fas fa-file-image upload-icon"></i>
-            <h3 class="upload-text">Select image to compress</h3>
-            <p class="upload-subtext">or drop an image file here</p>
-            
-            <button class="btn btn-image" id="browseBtn">
-                <i class="fas fa-arrow-up-from-bracket"></i> Select Image
-            </button>
-            
-            <input type="file" id="fileInput" accept="image/*" hidden>
-        </div>
-        
-        <div class="options-container">
-            <h3 class="options-title"><i class="fas fa-cog"></i> Compression Settings</h3>
-            
-            <div class="quality-control">
-                <div class="slider-container">
-                    <div class="slider-label">
-                        <span>Compression Level</span>
-                        <span id="qualityValue">80%</span>
-                    </div>
-                    <input type="range" min="1" max="100" value="80" class="slider" id="qualitySlider">
-                </div>
-            </div>
-            
-            <div class="compression-info">
-                <p><i class="fas fa-info-circle"></i> Higher values = better quality but larger file size</p>
-                <p><i class="fas fa-bolt"></i> Recommended: 70-80% for optimal quality/size balance</p>
-            </div>
-            
-            <button class="action-button" id="actionButton" disabled>
-                <i class="fas fa-compress-arrows-alt"></i> Compress Image
-            </button>
-        </div>
-        
-        <div class="results-container" id="resultsContainer">
-            <h3 class="results-title">Compression Results</h3>
-            
-            <div class="comparison-container">
-                <div class="comparison-box">
-                    <img src="" class="comparison-image" id="originalImage" alt="Original image">
-                    <div class="comparison-label">Original</div>
-                    <div class="comparison-size" id="originalSize">-</div>
-                </div>
-                
-                <div class="comparison-box">
-                    <img src="" class="comparison-image" id="compressedImage" alt="Compressed image">
-                    <div class="comparison-label">Compressed</div>
-                    <div class="comparison-size" id="compressedSize">-</div>
-                    <div class="savings-badge" id="savingsBadge">-</div>
-                </div>
-            </div>
-            
-            <div class="info-grid">
-                <div class="info-item">
-                    <div class="info-label">Original Format</div>
-                    <div class="info-value" id="originalFormat">-</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Compressed Format</div>
-                    <div class="info-value" id="compressedFormat">-</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Width × Height</div>
-                    <div class="info-value" id="imageDimensions">-</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Space Saved</div>
-                    <div class="info-value converted-value" id="spaceSaved">-</div>
-                </div>
-            </div>
-            
-            <a href="#" class="download-button" id="downloadButton">
-                <i class="fas fa-download"></i> Download Compressed Image
-            </a>
-        </div>
+  <div class="tool-container">
+    <div class="tool-header">
+      <h1><i class="fas fa-compress-arrows-alt"></i> Image Compressor</h1>
+      <p>Reduce image file size without sacrificing quality</p>
     </div>
 
-    <!-- Footer will be loaded by JavaScript -->
-    <div id="footer"></div>
+    <div class="upload-container">
+      <i class="fas fa-file-image upload-icon"></i>
+      <h3 class="upload-text">Select image to compress</h3>
+      <p class="upload-subtext">or drop an image file here</p>
 
-    <script src="../../Scripts/include.js"></script>
-    <script src="../../Scripts/abc.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const qualitySlider = document.getElementById('qualitySlider');
-            const qualityValue = document.getElementById('qualityValue');
-            const actionButton = document.getElementById('actionButton');
-            const resultsContainer = document.getElementById('resultsContainer');
-            const downloadButton = document.getElementById('downloadButton');
-            
-            // Quality slider
-            qualitySlider.addEventListener('input', function() {
-                qualityValue.textContent = `${this.value}%`;
-            });
-            
-            // File selection
-            const fileInput = document.getElementById('fileInput');
-            const browseBtn = document.getElementById('browseBtn');
-            
-            browseBtn.addEventListener('click', () => {
-                fileInput.click();
-            });
-            
-            fileInput.addEventListener('change', function() {
-                if (this.files && this.files[0]) {
-                    actionButton.disabled = false;
-                    
-                    // Display image preview
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        document.getElementById('originalImage').src = e.target.result;
-                    }
-                    reader.readAsDataURL(this.files[0]);
-                    
-                    // Update UI with file info
-                    const file = this.files[0];
-                    const fileName = file.name;
-                    const fileSize = (file.size / 1024).toFixed(2);
-                    const fileExtension = fileName.split('.').pop().toUpperCase();
-                    
-                    document.getElementById('originalSize').textContent = `${fileSize} KB`;
-                    document.getElementById('originalFormat').textContent = fileExtension;
-                }
-            });
-            
-            // Compress button
-            actionButton.addEventListener('click', function() {
-                // Simulate compression process
-                this.disabled = true;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Compressing...';
-                
-                setTimeout(() => {
-                    // Show results after simulated compression
-                    resultsContainer.style.display = 'block';
-                    
-                    // Use the same image for preview (in real app, compressed version would be different)
-                    document.getElementById('compressedImage').src = document.getElementById('originalImage').src;
-                    
-                    // Simulate file size reduction
-                    const originalSize = document.getElementById('originalSize').textContent;
-                    const originalSizeValue = parseFloat(originalSize);
-                    const qualityLevel = parseInt(qualitySlider.value);
-                    const compressionRatio = (100 - qualityLevel) / 100;
-                    const compressedSizeValue = (originalSizeValue * (1 - compressionRatio)).toFixed(2);
-                    
-                    document.getElementById('compressedSize').textContent = `${compressedSizeValue} KB`;
-                    document.getElementById('compressedFormat').textContent = document.getElementById('originalFormat').textContent;
-                    
-                    // Calculate savings
-                    const spaceSaved = (originalSizeValue - compressedSizeValue).toFixed(2);
-                    const spaceSavedPercent = ((1 - compressedSizeValue / originalSizeValue) * 100).toFixed(1);
-                    
-                    document.getElementById('spaceSaved').textContent = `${spaceSaved} KB (${spaceSavedPercent}%)`;
-                    document.getElementById('savingsBadge').textContent = `Saved ${spaceSavedPercent}%`;
-                    
-                    // Get image dimensions (simulated)
-                    document.getElementById('imageDimensions').textContent = "1920 × 1080 px";
-                    
-                    // Reset button
-                    this.innerHTML = '<i class="fas fa-compress-arrows-alt"></i> Compress Image';
-                    this.disabled = false;
-                }, 2000);
-            });
-            
-            // Download button
-            downloadButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your compressed image.');
-            });
-        });
-    </script>
+      <button class="btn btn-image" id="browseBtn">
+        <i class="fas fa-arrow-up-from-bracket"></i> Select Image
+      </button>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </div>
+
+    <div class="options-container">
+      <h3 class="options-title"><i class="fas fa-cog"></i> Compression Settings</h3>
+      <div class="quality-control">
+        <div class="slider-container">
+          <div class="slider-label">
+            <span>Compression Level</span>
+            <span id="qualityValue">80%</span>
+          </div>
+          <input type="range" min="1" max="100" value="80" class="slider" id="qualitySlider">
+        </div>
+      </div>
+      <div class="compression-info">
+        <p><i class="fas fa-info-circle"></i> Higher values = better quality but larger file size</p>
+        <p><i class="fas fa-bolt"></i> Recommended: 70-80% for optimal quality/size balance</p>
+      </div>
+      <button class="action-button" id="actionButton" disabled>
+        <i class="fas fa-compress-arrows-alt"></i> Compress Image
+      </button>
+    </div>
+
+    <div class="results-container" id="resultsContainer">
+      <h3 class="results-title">Compression Results</h3>
+      <div class="comparison-container">
+        <div class="comparison-box">
+          <img src="" class="comparison-image" id="originalImage" alt="Original image">
+          <div class="comparison-label">Original</div>
+          <div class="comparison-size" id="originalSize">-</div>
+        </div>
+        <div class="comparison-box">
+          <img src="" class="comparison-image" id="compressedImage" alt="Compressed image">
+          <div class="comparison-label">Compressed</div>
+          <div class="comparison-size" id="compressedSize">-</div>
+          <div class="savings-badge" id="savingsBadge">-</div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">Original Format</div>
+          <div class="info-value" id="originalFormat">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Compressed Format</div>
+          <div class="info-value" id="compressedFormat">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Width × Height</div>
+          <div class="info-value" id="imageDimensions">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Space Saved</div>
+          <div class="info-value converted-value" id="spaceSaved">-</div>
+        </div>
+      </div>
+      <a href="#" class="download-button" id="downloadButton">
+        <i class="fas fa-download"></i> Download Compressed Image
+      </a>
+    </div>
+  </div>
+
+  <div id="footer"></div>
+
+  <script src="../../Scripts/include.js"></script>
+  <script src="../../Scripts/abc.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const qualitySlider = document.getElementById('qualitySlider');
+      const qualityValue = document.getElementById('qualityValue');
+      const actionButton = document.getElementById('actionButton');
+      const resultsContainer = document.getElementById('resultsContainer');
+      const downloadButton = document.getElementById('downloadButton');
+
+      const fileInput = document.getElementById('fileInput');
+      const browseBtn = document.getElementById('browseBtn');
+
+      let selectedFile = null;
+
+      // Update quality label
+      qualitySlider.addEventListener('input', function() {
+          qualityValue.textContent = `${this.value}%`;
+      });
+
+      // Browse button
+      browseBtn.addEventListener('click', () => {
+          fileInput.click();
+      });
+
+      // File selection
+      fileInput.addEventListener('change', function() {
+          if (this.files && this.files[0]) {
+              selectedFile = this.files[0];
+              actionButton.disabled = false;
+
+              const reader = new FileReader();
+              reader.onload = function(e) {
+                  document.getElementById('originalImage').src = e.target.result;
+              }
+              reader.readAsDataURL(selectedFile);
+
+              const fileName = selectedFile.name;
+              const fileSize = (selectedFile.size / 1024).toFixed(2);
+              const fileExtension = fileName.split('.').pop().toUpperCase();
+
+              document.getElementById('originalSize').textContent = `${fileSize} KB`;
+              document.getElementById('originalFormat').textContent = fileExtension;
+          }
+      });
+
+      // Compress button
+      actionButton.addEventListener('click', function() {
+          if (!selectedFile) return;
+
+          this.disabled = true;
+          this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Compressing...';
+
+          const formData = new FormData();
+          formData.append("image", selectedFile);
+          formData.append("quality", qualitySlider.value);
+
+          fetch("/compress", {
+              method: "POST",
+              body: formData
+          })
+          .then(res => res.json())
+          .then(data => {
+              if (data.success) {
+                  resultsContainer.style.display = 'block';
+
+                  document.getElementById('compressedImage').src = data.downloadUrl;
+
+                  const originalSizeKB = (data.originalSize / 1024).toFixed(2);
+                  const compressedSizeKB = (data.compressedSize / 1024).toFixed(2);
+                  const spaceSaved = (originalSizeKB - compressedSizeKB).toFixed(2);
+                  const spaceSavedPercent = ((1 - compressedSizeKB / originalSizeKB) * 100).toFixed(1);
+
+                  document.getElementById('compressedSize').textContent = `${compressedSizeKB} KB`;
+                  document.getElementById('compressedFormat').textContent = data.format.toUpperCase();
+                  document.getElementById('spaceSaved').textContent = `${spaceSaved} KB (${spaceSavedPercent}%)`;
+                  document.getElementById('savingsBadge').textContent = `Saved ${spaceSavedPercent}%`;
+                  document.getElementById('imageDimensions').textContent = `${data.width} × ${data.height} px`;
+
+                  downloadButton.href = data.downloadUrl;
+                  downloadButton.setAttribute("download", `compressed.${data.format}`);
+                  downloadButton.style.display = "block";
+              } else {
+                  alert("Compression failed!");
+              }
+          })
+          .catch(err => {
+              console.error(err);
+              alert("Server error!");
+          })
+          .finally(() => {
+              this.innerHTML = '<i class="fas fa-compress-arrows-alt"></i> Compress Image';
+              this.disabled = false;
+          });
+      });
+  });
+  </script>
 </body>
 </html>

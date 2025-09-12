@@ -388,43 +388,49 @@
                 }
             });
             
-            // Compress button
-            actionButton.addEventListener('click', function() {
-                // Simulate compression process
-                this.disabled = true;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Compressing...';
-                
-                setTimeout(() => {
-                    // Show results after simulated compression
-                    resultsContainer.style.display = 'block';
-                    
-                    // Simulate file size reduction
-                    const originalSize = document.getElementById('originalSize').textContent;
-                    const originalSizeValue = parseFloat(originalSize);
-                    const qualityLevel = parseInt(qualitySlider.value);
-                    const compressionRatio = [0.7, 0.5, 0.3][qualityLevel - 1]; // Different ratios for different quality levels
-                    const compressedSizeValue = (originalSizeValue * compressionRatio).toFixed(2);
-                    
-                    document.getElementById('compressedSize').textContent = `${compressedSizeValue} KB`;
-                    
-                    // Calculate savings
-                    const spaceSaved = (originalSizeValue - compressedSizeValue).toFixed(2);
-                    const spaceSavedPercent = ((1 - compressedSizeValue / originalSizeValue) * 100).toFixed(1);
-                    
-                    document.getElementById('spaceSaved').textContent = `${spaceSaved} KB (${spaceSavedPercent}%)`;
-                    document.getElementById('savingsBadge').textContent = `Saved ${spaceSavedPercent}%`;
-                    
-                    // Reset button
-                    this.innerHTML = '<i class="fas fa-compress-arrows-alt"></i> Compress PDF';
-                    this.disabled = false;
-                }, 2000);
-            });
-            
-            // Download button
-            downloadButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your compressed PDF.');
-            });
+           actionButton.addEventListener("click", async function () {
+    const file = fileInput.files[0];
+    if (!file) return alert("Please upload a PDF");
+
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Compressing...';
+
+    const formData = new FormData();
+    formData.append("pdf", file);
+    formData.append("quality", ["screen", "ebook", "printer"][qualitySlider.value - 1]);
+
+    try {
+        const response = await fetch("/compress-pdf", {
+            method: "POST",
+            body: formData,
+        });
+
+        if (!response.ok) throw new Error("Server error");
+
+        // ✅ Get PDF as blob
+        const blob = await response.blob();
+
+        // ✅ Create downloadable link
+        const url = URL.createObjectURL(blob);
+        resultsContainer.style.display = "block";
+        downloadButton.href = url;
+        downloadButton.download = "compressed.pdf";
+
+        // Update results UI
+        document.getElementById("compressedSize").textContent = (blob.size / 1024).toFixed(2) + " KB";
+        document.getElementById("savingsBadge").textContent = "Compressed!";
+        document.getElementById("spaceSaved").textContent = "✓ Reduced size";
+
+    } catch (err) {
+        console.error("Error:", err);
+        alert("Error compressing PDF");
+    }
+
+    this.innerHTML = '<i class="fas fa-compress-arrows-alt"></i> Compress PDF';
+    this.disabled = false;
+});
+
+
         });
     </script>
 </body>

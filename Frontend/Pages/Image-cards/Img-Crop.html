@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crop & Resize Images - Media-Box</title>
-    <meta name="description" content="Crop and resize images online. Perfect for profile pictures, social media, and website banners.">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../../Styles/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crop & Resize Images - Media-Box</title>
+  <meta name="description" content="Crop and resize images online. Perfect for profile pictures, social media, and website banners.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../../Styles/style.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
     <style>
         .tool-container {
             max-width: 1000px;
@@ -328,140 +329,106 @@
 
     <script src="../../Scripts/include.js"></script>
     <script src="../../Scripts/abc.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const uploadContainer = document.getElementById('uploadContainer');
-            const editorContainer = document.getElementById('editorContainer');
-            const downloadSection = document.getElementById('downloadSection');
-            const fileInput = document.getElementById('fileInput');
-            const browseBtn = document.getElementById('browseBtn');
-            const previewImage = document.getElementById('previewImage');
-            const widthInput = document.getElementById('widthInput');
-            const heightInput = document.getElementById('heightInput');
-            const maintainAspect = document.getElementById('maintainAspect');
-            const ratioButtons = document.querySelectorAll('.ratio-btn');
-            const applyBtn = document.getElementById('applyBtn');
-            const resetBtn = document.getElementById('resetBtn');
-            const downloadButton = document.getElementById('downloadButton');
-            
-            let originalWidth = 0;
-            let originalHeight = 0;
-            let aspectRatio = 0;
-            
-            // File selection
-            browseBtn.addEventListener('click', () => {
-                fileInput.click();
-            });
-            
-            fileInput.addEventListener('change', function() {
-                if (this.files && this.files[0]) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        previewImage.src = e.target.result;
-                        
-                        // Get image dimensions once loaded
-                        previewImage.onload = function() {
-                            originalWidth = this.width;
-                            originalHeight = this.height;
-                            aspectRatio = originalWidth / originalHeight;
-                            
-                            // Set initial values
-                            widthInput.value = originalWidth;
-                            heightInput.value = originalHeight;
-                            
-                            // Show editor
-                            uploadContainer.style.display = 'none';
-                            editorContainer.style.display = 'block';
-                        };
-                    }
-                    reader.readAsDataURL(this.files[0]);
-                }
-            });
-            
-            // Maintain aspect ratio
-            maintainAspect.addEventListener('change', function() {
-                if (this.checked && widthInput.value && heightInput.value) {
-                    aspectRatio = widthInput.value / heightInput.value;
-                }
-            });
-            
-            // Update height when width changes (if maintaining aspect ratio)
-            widthInput.addEventListener('input', function() {
-                if (maintainAspect.checked && aspectRatio && this.value) {
-                    heightInput.value = Math.round(this.value / aspectRatio);
-                }
-            });
-            
-            // Update width when height changes (if maintaining aspect ratio)
-            heightInput.addEventListener('input', function() {
-                if (maintainAspect.checked && aspectRatio && this.value) {
-                    widthInput.value = Math.round(this.value * aspectRatio);
-                }
-            });
-            
-            // Aspect ratio buttons
-            ratioButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    ratioButtons.forEach(btn => btn.classList.remove('active'));
-                    this.classList.add('active');
-                    
-                    const ratio = this.getAttribute('data-ratio');
-                    if (ratio !== 'free') {
-                        const [widthRatio, heightRatio] = ratio.split(':').map(Number);
-                        aspectRatio = widthRatio / heightRatio;
-                        
-                        if (widthInput.value) {
-                            heightInput.value = Math.round(widthInput.value / aspectRatio);
-                        } else if (heightInput.value) {
-                            widthInput.value = Math.round(heightInput.value * aspectRatio);
-                        }
-                        
-                        maintainAspect.checked = true;
-                    }
-                });
-            });
-            
-            // Apply changes
-            applyBtn.addEventListener('click', function() {
-                const newWidth = parseInt(widthInput.value);
-                const newHeight = parseInt(heightInput.value);
-                
-                if (newWidth && newHeight) {
-                    // In a real app, this would actually resize the image
-                    // For this demo, we'll just show a success message and the download button
-                    
-                    this.innerHTML = '<i class="fas fa-check-circle"></i> Applied!';
-                    downloadSection.style.display = 'block';
-                    
-                    setTimeout(() => {
-                        this.innerHTML = '<i class="fas fa-check"></i> Apply Changes';
-                    }, 2000);
-                } else {
-                    alert('Please enter valid dimensions');
-                }
-            });
-            
-            // Reset changes
-            resetBtn.addEventListener('click', function() {
-                widthInput.value = originalWidth;
-                heightInput.value = originalHeight;
-                aspectRatio = originalWidth / originalHeight;
-                
-                ratioButtons.forEach(btn => {
-                    if (btn.getAttribute('data-ratio') === 'free') {
-                        btn.classList.add('active');
-                    } else {
-                        btn.classList.remove('active');
-                    }
-                });
-            });
-            
-            // Download button
-            downloadButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your cropped/resized image.');
-            });
+  document.addEventListener('DOMContentLoaded', function() {
+    const uploadContainer = document.getElementById('uploadContainer');
+    const editorContainer = document.getElementById('editorContainer');
+    const downloadSection = document.getElementById('downloadSection');
+    const fileInput = document.getElementById('fileInput');
+    const browseBtn = document.getElementById('browseBtn');
+    const previewImage = document.getElementById('previewImage');
+    const widthInput = document.getElementById('widthInput');
+    const heightInput = document.getElementById('heightInput');
+    const ratioButtons = document.querySelectorAll('.ratio-btn');
+    const applyBtn = document.getElementById('applyBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const downloadButton = document.getElementById('downloadButton');
+
+    let cropper;
+    let uploadedFile;
+
+    // Select file
+    browseBtn.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', function() {
+      if (this.files && this.files[0]) {
+        uploadedFile = this.files[0];
+        const reader = new FileReader();
+        reader.onload = e => {
+          previewImage.src = e.target.result;
+          previewImage.onload = () => {
+            uploadContainer.style.display = 'none';
+            editorContainer.style.display = 'block';
+            if (cropper) cropper.destroy();
+            cropper = new Cropper(previewImage, { viewMode: 1, autoCropArea: 1 });
+            widthInput.value = previewImage.naturalWidth;
+            heightInput.value = previewImage.naturalHeight;
+          };
+        };
+        reader.readAsDataURL(this.files[0]);
+      }
+    });
+
+    // Aspect ratio buttons
+    ratioButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        ratioButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const ratio = btn.dataset.ratio;
+        if (ratio === 'free') cropper.setAspectRatio(NaN);
+        else {
+          const [w, h] = ratio.split(':').map(Number);
+          cropper.setAspectRatio(w / h);
+        }
+      });
+    });
+
+    // Apply crop/resize
+    applyBtn.addEventListener('click', function() {
+      if (!uploadedFile || !cropper) return;
+      this.disabled = true;
+      this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Applying...';
+
+      const cropData = cropper.getData(true);
+      const newWidth = parseInt(widthInput.value);
+      const newHeight = parseInt(heightInput.value);
+
+      const formData = new FormData();
+      formData.append("image", uploadedFile);
+      formData.append("x", Math.round(cropData.x));
+      formData.append("y", Math.round(cropData.y));
+      formData.append("width", Math.round(cropData.width));
+      formData.append("height", Math.round(cropData.height));
+      if (newWidth && newHeight) {
+        formData.append("resizeWidth", newWidth);
+        formData.append("resizeHeight", newHeight);
+      }
+
+      fetch("/crop-resize", { method: "POST", body: formData })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            downloadSection.style.display = 'block';
+            downloadButton.href = data.downloadUrl;
+            downloadButton.setAttribute("download", `edited.${data.format}`);
+          } else {
+            alert("Processing failed: " + data.message);
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          alert("Server error during processing");
+        })
+        .finally(() => {
+          this.innerHTML = '<i class="fas fa-check"></i> Apply Changes';
+          this.disabled = false;
         });
-    </script>
+    });
+
+    resetBtn.addEventListener('click', () => { if (cropper) cropper.reset(); });
+  });
+  </script>
+
 </body>
 </html>

@@ -361,210 +361,201 @@
     <script src="../../Scripts/include.js"></script>
     <script src="../../Scripts/abc.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const uploadContainer = document.getElementById('uploadContainer');
-            const editorContainer = document.getElementById('editorContainer');
-            const downloadSection = document.getElementById('downloadSection');
-            const fileInput = document.getElementById('fileInput');
-            const browseBtn = document.getElementById('browseBtn');
-            const previewImage = document.getElementById('previewImage');
-            const watermarkOverlay = document.getElementById('watermarkOverlay');
-            const watermarkText = document.getElementById('watermarkText');
-            const textColor = document.getElementById('textColor');
-            const fontSize = document.getElementById('fontSize');
-            const fontSizeValue = document.getElementById('fontSizeValue');
-            const opacity = document.getElementById('opacity');
-            const opacityValue = document.getElementById('opacityValue');
-            const rotation = document.getElementById('rotation');
-            const rotationValue = document.getElementById('rotationValue');
-            const positionButtons = document.querySelectorAll('.position-btn');
-            const applyBtn = document.getElementById('applyBtn');
-            const resetBtn = document.getElementById('resetBtn');
-            const downloadButton = document.getElementById('downloadButton');
-            
-            // Update watermark text
-            watermarkText.addEventListener('input', function() {
-                watermarkOverlay.textContent = this.value;
-            });
-            
-            // Update text color
-            textColor.addEventListener('input', function() {
-                watermarkOverlay.style.color = this.value;
-            });
-            
-            // Update font size
-            fontSize.addEventListener('input', function() {
-                const size = this.value;
-                fontSizeValue.textContent = `${size}px`;
-                watermarkOverlay.style.fontSize = `${size}px`;
-            });
-            
-            // Update opacity
-            opacity.addEventListener('input', function() {
-                const value = this.value;
-                opacityValue.textContent = `${value}%`;
-                watermarkOverlay.style.opacity = value / 100;
-            });
-            
-            // Update rotation
-            rotation.addEventListener('input', function() {
-                const value = this.value;
-                rotationValue.textContent = `${value}°`;
-                watermarkOverlay.style.transform = `rotate(${value}deg)`;
-            });
-            
-            // Position buttons
-            positionButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    positionButtons.forEach(btn => btn.classList.remove('active'));
-                    this.classList.add('active');
-                    
-                    const position = this.getAttribute('data-position');
-                    updateWatermarkPosition(position);
-                });
-            });
-            
-            function updateWatermarkPosition(position) {
-                // Reset all positions
-                watermarkOverlay.style.left = '';
-                watermarkOverlay.style.right = '';
-                watermarkOverlay.style.top = '';
-                watermarkOverlay.style.bottom = '';
-                watermarkOverlay.style.transform = '';
-                watermarkOverlay.style.transformOrigin = '';
-                
-                // Apply rotation if any
-                const rotationValue = rotation.value;
-                if (rotationValue !== '0') {
-                    watermarkOverlay.style.transform = `rotate(${rotationValue}deg)`;
-                }
-                
-                // Set position based on selection
-                switch(position) {
-                    case 'topleft':
-                        watermarkOverlay.style.left = '20px';
-                        watermarkOverlay.style.top = '20px';
-                        watermarkOverlay.style.transformOrigin = '0 0';
-                        break;
-                    case 'topcenter':
-                        watermarkOverlay.style.left = '50%';
-                        watermarkOverlay.style.top = '20px';
-                        watermarkOverlay.style.transform = `translateX(-50%) rotate(${rotationValue}deg)`;
-                        watermarkOverlay.style.transformOrigin = 'center top';
-                        break;
-                    case 'topright':
-                        watermarkOverlay.style.right = '20px';
-                        watermarkOverlay.style.top = '20px';
-                        watermarkOverlay.style.transformOrigin = '100% 0';
-                        break;
-                    case 'middleleft':
-                        watermarkOverlay.style.left = '20px';
-                        watermarkOverlay.style.top = '50%';
-                        watermarkOverlay.style.transform = `translateY(-50%) rotate(${rotationValue}deg)`;
-                        watermarkOverlay.style.transformOrigin = 'left center';
-                        break;
-                    case 'middlecenter':
-                        watermarkOverlay.style.left = '50%';
-                        watermarkOverlay.style.top = '50%';
-                        watermarkOverlay.style.transform = `translate(-50%, -50%) rotate(${rotationValue}deg)`;
-                        watermarkOverlay.style.transformOrigin = 'center center';
-                        break;
-                    case 'middleright':
-                        watermarkOverlay.style.right = '20px';
-                        watermarkOverlay.style.top = '50%';
-                        watermarkOverlay.style.transform = `translateY(-50%) rotate(${rotationValue}deg)`;
-                        watermarkOverlay.style.transformOrigin = 'right center';
-                        break;
-                    case 'bottomleft':
-                        watermarkOverlay.style.left = '20px';
-                        watermarkOverlay.style.bottom = '20px';
-                        watermarkOverlay.style.transformOrigin = '0 100%';
-                        break;
-                    case 'bottomcenter':
-                        watermarkOverlay.style.left = '50%';
-                        watermarkOverlay.style.bottom = '20px';
-                        watermarkOverlay.style.transform = `translateX(-50%) rotate(${rotationValue}deg)`;
-                        watermarkOverlay.style.transformOrigin = 'center bottom';
-                        break;
-                    case 'bottomright':
-                        watermarkOverlay.style.right = '20px';
-                        watermarkOverlay.style.bottom = '20px';
-                        watermarkOverlay.style.transformOrigin = '100% 100%';
-                        break;
-                }
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadContainer = document.getElementById('uploadContainer');
+    const editorContainer = document.getElementById('editorContainer');
+    const downloadSection = document.getElementById('downloadSection');
+    const fileInput = document.getElementById('fileInput');
+    const browseBtn = document.getElementById('browseBtn');
+    const previewImage = document.getElementById('previewImage');
+    const watermarkOverlay = document.getElementById('watermarkOverlay');
+    const watermarkText = document.getElementById('watermarkText');
+    const textColor = document.getElementById('textColor');
+    const fontSize = document.getElementById('fontSize');
+    const fontSizeValue = document.getElementById('fontSizeValue');
+    const opacity = document.getElementById('opacity');
+    const opacityValue = document.getElementById('opacityValue');
+    const rotation = document.getElementById('rotation');
+    const rotationValue = document.getElementById('rotationValue');
+    const positionButtons = document.querySelectorAll('.position-btn');
+    const applyBtn = document.getElementById('applyBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const downloadButton = document.getElementById('downloadButton');
+
+    let currentPosition = "middlecenter";
+
+    // Select file
+    browseBtn.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImage.src = e.target.result;
+                uploadContainer.style.display = 'none';
+                editorContainer.style.display = 'block';
+                watermarkOverlay.style.display = "block"; // show overlay
             }
-            
-            // File selection
-            browseBtn.addEventListener('click', () => {
-                fileInput.click();
-            });
-            
-            fileInput.addEventListener('change', function() {
-                if (this.files && this.files[0]) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        previewImage.src = e.target.result;
-                        
-                        // Show editor
-                        uploadContainer.style.display = 'none';
-                        editorContainer.style.display = 'block';
-                    }
-                    reader.readAsDataURL(this.files[0]);
-                }
-            });
-            
-            // Apply watermark
-            applyBtn.addEventListener('click', function() {
-                // In a real app, this would apply the watermark to the image
-                // For this demo, we'll just show a success message and the download button
-                
-                this.innerHTML = '<i class="fas fa-check-circle"></i> Watermark Applied!';
-                downloadSection.style.display = 'block';
-                
-                setTimeout(() => {
-                    this.innerHTML = '<i class="fas fa-check"></i> Apply Watermark';
-                }, 2000);
-            });
-            
-            // Reset settings
-            resetBtn.addEventListener('click', function() {
-                watermarkText.value = "Your Watermark";
-                watermarkOverlay.textContent = "Your Watermark";
-                
-                textColor.value = "#ffffff";
-                watermarkOverlay.style.color = "#ffffff";
-                
-                fontSize.value = 24;
-                fontSizeValue.textContent = "24px";
-                watermarkOverlay.style.fontSize = "24px";
-                
-                opacity.value = 70;
-                opacityValue.textContent = "70%";
-                watermarkOverlay.style.opacity = "0.7";
-                
-                rotation.value = 0;
-                rotationValue.textContent = "0°";
-                
-                positionButtons.forEach(btn => {
-                    if (btn.getAttribute('data-position') === 'middlecenter') {
-                        btn.classList.add('active');
-                    } else {
-                        btn.classList.remove('active');
-                    }
-                });
-                
-                updateWatermarkPosition('middlecenter');
-            });
-            
-            // Download button
-            downloadButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your watermarked image.');
-            });
-            
-            // Initialize position
-            updateWatermarkPosition('middlecenter');
+            reader.readAsDataURL(this.files[0]);
+        }
+    });
+
+    // 🔹 Real-time preview updates
+    watermarkText.addEventListener('input', () => {
+        watermarkOverlay.textContent = watermarkText.value;
+    });
+
+    textColor.addEventListener('input', () => {
+        watermarkOverlay.style.color = textColor.value;
+    });
+
+    fontSize.addEventListener('input', () => {
+        fontSizeValue.textContent = `${fontSize.value}px`;
+        watermarkOverlay.style.fontSize = `${fontSize.value}px`;
+    });
+
+    opacity.addEventListener('input', () => {
+        opacityValue.textContent = `${opacity.value}%`;
+        watermarkOverlay.style.opacity = opacity.value / 100;
+    });
+
+    rotation.addEventListener('input', () => {
+        rotationValue.textContent = `${rotation.value}°`;
+        applyOverlayPosition(currentPosition);
+    });
+
+    positionButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            positionButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentPosition = btn.getAttribute('data-position');
+            applyOverlayPosition(currentPosition);
         });
-    </script>
+    });
+
+    function applyOverlayPosition(position) {
+        const r = rotation.value;
+        watermarkOverlay.style.left = '';
+        watermarkOverlay.style.right = '';
+        watermarkOverlay.style.top = '';
+        watermarkOverlay.style.bottom = '';
+        watermarkOverlay.style.transform = '';
+        watermarkOverlay.style.transformOrigin = '';
+
+        switch(position) {
+            case 'topleft': 
+                watermarkOverlay.style.left = '20px';
+                watermarkOverlay.style.top = '20px';
+                watermarkOverlay.style.transform = `rotate(${r}deg)`;
+                break;
+            case 'topcenter': 
+                watermarkOverlay.style.left = '50%';
+                watermarkOverlay.style.top = '20px';
+                watermarkOverlay.style.transform = `translateX(-50%) rotate(${r}deg)`;
+                break;
+            case 'topright': 
+                watermarkOverlay.style.right = '20px';
+                watermarkOverlay.style.top = '20px';
+                watermarkOverlay.style.transform = `rotate(${r}deg)`;
+                break;
+            case 'middleleft': 
+                watermarkOverlay.style.left = '20px';
+                watermarkOverlay.style.top = '50%';
+                watermarkOverlay.style.transform = `translateY(-50%) rotate(${r}deg)`;
+                break;
+            case 'middlecenter': 
+                watermarkOverlay.style.left = '50%';
+                watermarkOverlay.style.top = '50%';
+                watermarkOverlay.style.transform = `translate(-50%, -50%) rotate(${r}deg)`;
+                break;
+            case 'middleright': 
+                watermarkOverlay.style.right = '20px';
+                watermarkOverlay.style.top = '50%';
+                watermarkOverlay.style.transform = `translateY(-50%) rotate(${r}deg)`;
+                break;
+            case 'bottomleft': 
+                watermarkOverlay.style.left = '20px';
+                watermarkOverlay.style.bottom = '20px';
+                watermarkOverlay.style.transform = `rotate(${r}deg)`;
+                break;
+            case 'bottomcenter': 
+                watermarkOverlay.style.left = '50%';
+                watermarkOverlay.style.bottom = '20px';
+                watermarkOverlay.style.transform = `translateX(-50%) rotate(${r}deg)`;
+                break;
+            case 'bottomright': 
+                watermarkOverlay.style.right = '20px';
+                watermarkOverlay.style.bottom = '20px';
+                watermarkOverlay.style.transform = `rotate(${r}deg)`;
+                break;
+        }
+    }
+
+    // Apply watermark → send to backend
+    applyBtn.addEventListener('click', async function() {
+        if (!fileInput.files[0]) {
+            alert("Please select an image first");
+            return;
+        }
+
+        this.disabled = true;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Applying...';
+
+        const formData = new FormData();
+        formData.append("image", fileInput.files[0]);
+        formData.append("text", watermarkText.value);
+        formData.append("color", textColor.value);
+        formData.append("fontSize", fontSize.value);
+        formData.append("opacity", opacity.value / 100);
+        formData.append("rotation", rotation.value);
+        formData.append("position", currentPosition);
+
+        try {
+            const res = await fetch("/watermark", {
+                method: "POST",
+                body: formData
+            });
+
+            if (!res.ok) throw new Error("Watermark request failed");
+
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+
+            downloadButton.href = url;
+            downloadButton.download = "watermarked.jpg";
+            downloadSection.style.display = "block";
+        } catch (err) {
+            console.error(err);
+            alert("Server error while applying watermark");
+        } finally {
+            this.disabled = false;
+            this.innerHTML = '<i class="fas fa-check"></i> Apply Watermark';
+        }
+    });
+
+    // Reset
+    resetBtn.addEventListener('click', function() {
+        watermarkText.value = "Your Watermark";
+        watermarkOverlay.textContent = "Your Watermark";
+        textColor.value = "#ffffff";
+        watermarkOverlay.style.color = "#ffffff";
+        fontSize.value = 24;
+        fontSizeValue.textContent = "24px";
+        watermarkOverlay.style.fontSize = "24px";
+        opacity.value = 70;
+        opacityValue.textContent = "70%";
+        watermarkOverlay.style.opacity = "0.7";
+        rotation.value = 0;
+        rotationValue.textContent = "0°";
+        currentPosition = "middlecenter";
+        applyOverlayPosition("middlecenter");
+    });
+
+    // init overlay
+    applyOverlayPosition("middlecenter");
+});
+</script>
+
+
 </body>
 </html>

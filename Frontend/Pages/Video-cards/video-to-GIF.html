@@ -386,31 +386,44 @@
             });
             
             // Convert button
-            convertButton.addEventListener('click', function() {
-                // Simulate conversion process
-                this.disabled = true;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
-                
-                setTimeout(() => {
-                    // Show results after simulated conversion
-                    editorContainer.style.display = 'none';
-                    resultsContainer.style.display = 'block';
-                    
-                    // Use a sample GIF for preview (in real app, this would be the converted GIF)
-                    gifPreview.src = 'https://media.giphy.com/media/3o7TKsQ8UQ4l4LhGz6/giphy.gif';
-                    
-                    // Reset button
-                    this.innerHTML = '<i class="fas fa-sync"></i> Convert to GIF';
-                    this.disabled = false;
-                }, 3000);
-            });
-            
-            // Download button
-            downloadButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your GIF file.');
-            });
+            convertButton.addEventListener('click', async function () {
+    if (!fileInput.files[0]) {
+        alert("Please select a video first!");
+        return;
+    }
+
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
+
+    const formData = new FormData();
+    formData.append("video", fileInput.files[0]);
+
+    try {
+        const response = await fetch("/convert-to-gif", {
+            method: "POST",
+            body: formData,
         });
+
+        const result = await response.json();
+
+        if (result.gifUrl) {
+            editorContainer.style.display = "none";
+            resultsContainer.style.display = "block";
+            gifPreview.src = result.gifUrl;
+            gifFilename.value = "my-animation.gif";
+            downloadButton.href = result.gifUrl;
+            downloadButton.download = "my-animation.gif";
+        } else {
+            alert("Conversion failed!");
+        }
+    } catch (err) {
+        alert("Error uploading video.");
+    }
+
+    this.innerHTML = '<i class="fas fa-sync"></i> Convert to GIF';
+    this.disabled = false;
+});
+})
     </script>
 </body>
 </html>

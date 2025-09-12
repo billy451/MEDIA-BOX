@@ -418,89 +418,68 @@
 
     <script src="../../Scripts/include.js"></script>
     <script src="../../Scripts/abc.js"></script>
+
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const qualitySlider = document.getElementById('qualitySlider');
-            const qualityValue = document.getElementById('qualityValue');
-            const actionButton = document.getElementById('actionButton');
-            const resultsContainer = document.getElementById('resultsContainer');
-            const downloadButton = document.getElementById('downloadButton');
-            const formatSelect = document.getElementById('formatSelect');
-            
-            // Quality slider
-            qualitySlider.addEventListener('input', function() {
-                const values = ['Low', 'Medium', 'High'];
-                qualityValue.textContent = values[this.value - 1];
-            });
-            
-            // File selection
-            const fileInput = document.getElementById('fileInput');
-            const browseBtn = document.getElementById('browseBtn');
-            
-            browseBtn.addEventListener('click', () => {
-                fileInput.click();
-            });
-            
-            fileInput.addEventListener('change', function() {
-                if (this.files && this.files[0]) {
-                    actionButton.disabled = false;
-                    
-                    // Update UI with file info
-                    const file = this.files[0];
-                    const fileName = file.name;
-                    const fileSize = (file.size / (1024 * 1024)).toFixed(2);
-                    const fileExtension = fileName.split('.').pop().toUpperCase();
-                    
-                    document.getElementById('originalSize').textContent = `${fileSize} MB`;
-                    document.getElementById('originalFormat').textContent = fileExtension;
-                    
-                    // Simulate video duration
-                    const duration = Math.floor(Math.random() * 120) + 10; // Random between 10-130 seconds
-                    const minutes = Math.floor(duration / 60);
-                    const seconds = duration % 60;
-                    document.getElementById('videoDuration').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
-                }
-            });
-            
-            // Compress button
-            actionButton.addEventListener('click', function() {
-                // Simulate compression process
-                this.disabled = true;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Compressing...';
-                
-                setTimeout(() => {
-                    // Show results after simulated compression
-                    resultsContainer.style.display = 'block';
-                    
-                    // Simulate file size reduction
-                    const originalSize = document.getElementById('originalSize').textContent;
-                    const originalSizeValue = parseFloat(originalSize);
-                    const qualityLevel = parseInt(qualitySlider.value);
-                    const compressionRatios = [0.5, 0.7, 0.9]; // Low, Medium, High
-                    const compressedSizeValue = (originalSizeValue * compressionRatios[qualityLevel - 1]).toFixed(2);
-                    
-                    document.getElementById('compressedSize').textContent = `${compressedSizeValue} MB`;
-                    document.getElementById('compressedFormat').textContent = formatSelect.value.toUpperCase();
-                    
-                    // Calculate savings
-                    const spaceSaved = (originalSizeValue - compressedSizeValue).toFixed(2);
-                    const spaceSavedPercent = ((1 - compressedSizeValue / originalSizeValue) * 100).toFixed(1);
-                    
-                    document.getElementById('spaceSaved').textContent = `${spaceSaved} MB (${spaceSavedPercent}%)`;
-                    document.getElementById('savingsBadge').textContent = `Saved ${spaceSavedPercent}%`;
-                    
-                    // Reset button
-                    this.innerHTML = '<i class="fas fa-compress-arrows-alt"></i> Compress Video';
-                    this.disabled = false;
-                }, 3000);
-            });
-            
-            // Download button
-            downloadButton.addEventListener('click', function(e) {
-                e.preventDefault();
-                alert('In a real application, this would download your compressed video.');
-            });
-        });
-    </script>
+  const fileInput = document.getElementById("fileInput");
+  const browseBtn = document.getElementById("browseBtn");
+  const actionButton = document.getElementById("actionButton"); // your compress button
+  const formatSelect = document.getElementById("formatSelect");
+  const qualitySlider = document.getElementById("qualitySlider"); // range slider
+  const resultsContainer = document.getElementById("resultsContainer");
+  const downloadButton = document.getElementById("downloadButton");
+
+  let selectedFile = null;
+
+  // Open file dialog
+  browseBtn.addEventListener("click", (e) => {
+    e.preventDefault(); // prevent form submit
+    fileInput.click();
+  });
+
+  // Handle file selection
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files.length > 0) {
+      selectedFile = fileInput.files[0];
+      actionButton.disabled = false; // enable compress button
+    }
+  });
+
+  // Handle compression
+  actionButton.addEventListener("click", async (e) => {
+    e.preventDefault();
+    if (!selectedFile) return alert("Please select a video first");
+
+    const formData = new FormData();
+    formData.append("video", selectedFile);
+    formData.append("quality", qualitySlider.value);
+    formData.append("format", formatSelect.value);
+
+    actionButton.disabled = true;
+    actionButton.textContent = "Compressing...";
+
+    try {
+      const response = await fetch("/compress-video", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (data.downloadUrl) {
+        resultsContainer.style.display = "block";
+        downloadButton.href = data.downloadUrl;
+      } else {
+        alert("Compression failed");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Error sending video");
+    }
+
+    actionButton.disabled = false;
+    actionButton.textContent = "Compress Video";
+  });
+</script>
+
 </body>
 </html>
